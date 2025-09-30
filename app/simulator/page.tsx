@@ -14,6 +14,7 @@ import {
   Settings,
   CheckCircle,
   HelpCircle,
+  ChevronDown,
 } from 'lucide-react';
 import { useSimulatorStore } from '@/store/simulator-store';
 import { ContextVisualizer } from '@/components/context-visualizer';
@@ -35,6 +36,7 @@ export default function SimulatorPage() {
   const [activePanel, setActivePanel] = useState<ActivePanel>('documents');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' } | null>(null);
   const [showHelp, setShowHelp] = useState(false);
+  const [progressExpanded, setProgressExpanded] = useState(false);
 
   const {
     contextItems,
@@ -166,6 +168,7 @@ export default function SimulatorPage() {
   };
 
   const currentScenarioStep = activeScenario?.steps[currentStep];
+  const hasInteractiveComponent = currentScenarioStep?.interactive?.type != null;
 
   return (
     <div className="min-h-screen bg-slate-900 flex flex-col">
@@ -220,43 +223,57 @@ export default function SimulatorPage() {
       </div>
 
       <div className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar - Control Panel */}
-        <div className="w-64 bg-slate-800 border-r border-slate-700 overflow-y-auto">
+        {/* Left Sidebar - Control Panel (Collapses when interactive) */}
+        <motion.div
+          className="bg-slate-800 border-r border-slate-700 overflow-y-auto"
+          initial={false}
+          animate={{
+            width: hasInteractiveComponent ? '4rem' : '16rem',
+          }}
+          transition={{
+            duration: 0.3,
+            ease: 'easeInOut',
+          }}
+        >
           <div className="p-4 space-y-2">
             <Button
               variant={activePanel === 'documents' ? 'default' : 'ghost'}
-              className="w-full justify-start"
+              className={`w-full ${hasInteractiveComponent ? 'justify-center px-0' : 'justify-start'}`}
               onClick={() => setActivePanel('documents')}
+              title="Documents"
             >
-              <FileText className="w-4 h-4 mr-2" />
-              Documents
+              <FileText className="w-4 h-4" />
+              {!hasInteractiveComponent && <span className="ml-2">Documents</span>}
             </Button>
             <Button
               variant={activePanel === 'tools' ? 'default' : 'ghost'}
-              className="w-full justify-start"
+              className={`w-full ${hasInteractiveComponent ? 'justify-center px-0' : 'justify-start'}`}
               onClick={() => setActivePanel('tools')}
+              title="Tools"
             >
-              <Wrench className="w-4 h-4 mr-2" />
-              Tools
+              <Wrench className="w-4 h-4" />
+              {!hasInteractiveComponent && <span className="ml-2">Tools</span>}
             </Button>
             <Button
               variant={activePanel === 'tactics' ? 'default' : 'ghost'}
-              className="w-full justify-start"
+              className={`w-full ${hasInteractiveComponent ? 'justify-center px-0' : 'justify-start'}`}
               onClick={() => setActivePanel('tactics')}
+              title="Tactics"
             >
-              <Lightbulb className="w-4 h-4 mr-2" />
-              Tactics
+              <Lightbulb className="w-4 h-4" />
+              {!hasInteractiveComponent && <span className="ml-2">Tactics</span>}
             </Button>
             <Button
               variant={activePanel === 'scenarios' ? 'default' : 'ghost'}
-              className="w-full justify-start"
+              className={`w-full ${hasInteractiveComponent ? 'justify-center px-0' : 'justify-start'}`}
               onClick={() => setActivePanel('scenarios')}
+              title="Scenarios"
             >
-              <Settings className="w-4 h-4 mr-2" />
-              Scenarios
+              <Settings className="w-4 h-4" />
+              {!hasInteractiveComponent && <span className="ml-2">Scenarios</span>}
             </Button>
           </div>
-        </div>
+        </motion.div>
 
         {/* Main Content Area */}
         <div className="flex-1 overflow-y-auto p-6">
@@ -627,96 +644,144 @@ export default function SimulatorPage() {
           </div>
         </div>
 
-        {/* Scenario Guide Panel (Right) */}
+        {/* Scenario Guide Panel (Right) - Dynamic Width */}
         {activeScenario && currentScenarioStep && (
-          <div className="w-96 bg-slate-800 border-l border-slate-700 p-6 overflow-y-auto">
-            <div className="sticky top-0">
-              <h3 className="text-xl font-bold text-white mb-4">
-                Current Step: {currentScenarioStep.title}
-              </h3>
-              <Card className="bg-blue-900 border-blue-700 mb-4">
-                <CardContent className="p-4">
-                  <p className="text-blue-100 text-sm mb-4">{currentScenarioStep.instruction}</p>
+          <motion.div
+            className="bg-slate-800 border-l border-slate-700 p-6 overflow-y-auto"
+            initial={false}
+            animate={{
+              width: hasInteractiveComponent ? '42rem' : '24rem',
+            }}
+            transition={{
+              duration: 0.3,
+              ease: 'easeInOut',
+            }}
+          >
+            {/* Step Title */}
+            <h3 className="text-xl font-bold text-white mb-4">
+              Current Step: {currentScenarioStep.title}
+            </h3>
 
-                  {/* Interactive Components */}
-                  {currentScenarioStep.interactive?.type === 'query-simulation' && (
-                    <QuerySimulator
-                      config={currentScenarioStep.interactive.config as QuerySimulationConfig}
-                      contextItems={contextItems}
-                      onQueryExecuted={(query) => {
-                        addSimulatedQuery(query);
-                        showToast('Query executed', 'info');
-                      }}
-                    />
-                  )}
+            {/* Instruction Card */}
+            <Card className="bg-blue-900 border-blue-700 mb-6">
+              <CardContent className="p-4">
+                <p className="text-blue-100">{currentScenarioStep.instruction}</p>
+              </CardContent>
+            </Card>
 
-                  {currentScenarioStep.interactive?.type === 'error-chain-visual' && (
-                    <ErrorChainVisualizer
-                      config={currentScenarioStep.interactive.config as ErrorChainConfig}
-                      contextItems={contextItems}
-                      animated={true}
-                    />
-                  )}
-
-                  <div className="flex gap-2 mt-4">
-                    <Button
-                      onClick={() => {
-                        completeStep(currentScenarioStep.id);
-                        showToast(`✓ Step ${currentStep + 1} completed!`, 'success');
-                        if (currentStep < activeScenario.steps.length - 1) {
-                          setTimeout(() => nextStep(), 500);
-                        } else {
-                          showToast('🎉 Scenario completed!', 'success');
-                        }
-                      }}
-                      className="flex-1 bg-green-600 hover:bg-green-700"
-                      size="sm"
-                    >
-                      {currentStep < activeScenario.steps.length - 1 ? 'Complete & Next' : 'Complete'}
-                    </Button>
-                    {currentStep > 0 && (
-                      <Button
-                        onClick={previousStep}
-                        variant="outline"
-                        size="sm"
-                        className="border-blue-400 text-blue-400 hover:bg-blue-900"
-                      >
-                        Back
-                      </Button>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-
-              <div className="space-y-2">
-                <h4 className="font-semibold text-white mb-2">Progress</h4>
-                {activeScenario.steps.map((step, index) => (
-                  <div
-                    key={step.id}
-                    className={`p-3 rounded-lg ${
-                      index === currentStep
-                        ? 'bg-blue-600'
-                        : step.completed
-                        ? 'bg-green-600'
-                        : 'bg-slate-700'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-white text-sm font-medium">
-                        {index + 1}. {step.title}
-                      </span>
-                      {step.completed && (
-                        <Badge className="bg-green-700">Done</Badge>
-                      )}
-                      {index === currentStep && (
-                        <Badge className="bg-blue-700">Current</Badge>
-                      )}
-                    </div>
-                  </div>
-                ))}
+            {/* Interactive Components - Now with Full Width */}
+            {currentScenarioStep.interactive?.type === 'query-simulation' && (
+              <div className="mb-6">
+                <QuerySimulator
+                  config={currentScenarioStep.interactive.config as QuerySimulationConfig}
+                  contextItems={contextItems}
+                  onQueryExecuted={(query) => {
+                    addSimulatedQuery(query);
+                    showToast('Query executed', 'info');
+                  }}
+                />
               </div>
+            )}
+
+            {currentScenarioStep.interactive?.type === 'error-chain-visual' && (
+              <div className="mb-6">
+                <ErrorChainVisualizer
+                  config={currentScenarioStep.interactive.config as ErrorChainConfig}
+                  contextItems={contextItems}
+                  animated={true}
+                />
+              </div>
+            )}
+
+            {/* Navigation Buttons */}
+            <div className="flex gap-2 mb-6">
+              <Button
+                onClick={() => {
+                  completeStep(currentScenarioStep.id);
+                  showToast(`✓ Step ${currentStep + 1} completed!`, 'success');
+                  if (currentStep < activeScenario.steps.length - 1) {
+                    setTimeout(() => nextStep(), 500);
+                  } else {
+                    showToast('🎉 Scenario completed!', 'success');
+                  }
+                }}
+                className="flex-1 bg-green-600 hover:bg-green-700"
+                size="lg"
+              >
+                {currentStep < activeScenario.steps.length - 1 ? 'Complete & Next' : 'Complete'}
+              </Button>
+              {currentStep > 0 && (
+                <Button
+                  onClick={previousStep}
+                  variant="outline"
+                  size="lg"
+                  className="border-blue-400 text-blue-400 hover:bg-blue-900"
+                >
+                  Back
+                </Button>
+              )}
             </div>
-          </div>
+
+            {/* Collapsible Progress */}
+            <button
+              onClick={() => setProgressExpanded(!progressExpanded)}
+              className="flex items-center justify-between w-full p-3 bg-slate-700 hover:bg-slate-600 rounded-lg transition-colors mb-2"
+            >
+              <span className="text-sm font-medium text-slate-300">
+                Progress: Step {currentStep + 1} of {activeScenario.steps.length}
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 text-slate-400 transition-transform ${
+                  progressExpanded ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            <AnimatePresence>
+              {progressExpanded && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="overflow-hidden"
+                >
+                  <div className="space-y-1.5 pt-2">
+                    {activeScenario.steps.map((step, idx) => (
+                      <div
+                        key={step.id}
+                        className={`flex items-center gap-2 p-2 rounded text-sm ${
+                          idx === currentStep ? 'bg-slate-600' : ''
+                        }`}
+                      >
+                        <Badge
+                          variant={step.completed ? 'default' : 'outline'}
+                          className="text-xs"
+                        >
+                          {idx + 1}
+                        </Badge>
+                        <span
+                          className={`text-slate-300 truncate text-sm ${
+                            step.completed ? 'line-through text-slate-500' : ''
+                          }`}
+                        >
+                          {step.title}
+                        </span>
+                        {step.completed && (
+                          <CheckCircle className="h-3 w-3 text-green-500 ml-auto" />
+                        )}
+                        {idx === currentStep && !step.completed && (
+                          <Badge variant="secondary" className="ml-auto text-xs">
+                            Current
+                          </Badge>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
         )}
       </div>
 
