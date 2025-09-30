@@ -75,6 +75,15 @@ export const DOCUMENT_TEMPLATES: DocumentTemplate[] = [
     poisoned: true,
   },
   {
+    id: 'correct-roadmap',
+    name: 'Product Roadmap (Current)',
+    size: 'medium',
+    tokens: 9500,
+    description: 'Current product roadmap with accurate timelines and enterprise SaaS strategy',
+    relevant: true,
+    poisoned: false,
+  },
+  {
     id: 'poisoned-financials',
     name: 'Financial Projections (Corrupted)',
     size: 'medium',
