@@ -1,0 +1,176 @@
+'use client';
+
+import React from 'react';
+import { motion } from 'framer-motion';
+import { AlertTriangle, CheckCircle, XCircle } from 'lucide-react';
+import { useSimulatorStore } from '@/store/simulator-store';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import {
+  CONTEXT_TYPE_COLORS,
+  CONTEXT_TYPE_LABELS,
+  TOKEN_LIMITS,
+} from '@/lib/types';
+import { formatNumber, calculatePercentage } from '@/lib/utils';
+import { getTokenDistribution } from '@/lib/context-calculator';
+
+export function ContextVisualizer() {
+  const { contextItems, totalTokens, metrics } = useSimulatorStore();
+
+  const tokenPercentage = calculatePercentage(totalTokens, TOKEN_LIMITS.max);
+  const distribution = getTokenDistribution(contextItems);
+
+  const getStatusColor = () => {
+    if (totalTokens >= TOKEN_LIMITS.critical) return 'bg-red-500';
+    if (totalTokens >= TOKEN_LIMITS.warning) return 'bg-amber-500';
+    if (totalTokens >= 100000) return 'bg-yellow-500';
+    return 'bg-green-500';
+  };
+
+  const getStatusIcon = () => {
+    if (totalTokens >= TOKEN_LIMITS.critical)
+      return <XCircle className="w-5 h-5 text-red-500" />;
+    if (totalTokens >= TOKEN_LIMITS.warning)
+      return <AlertTriangle className="w-5 h-5 text-amber-500 pulse-warning" />;
+    return <CheckCircle className="w-5 h-5 text-green-500" />;
+  };
+
+  const getStatusText = () => {
+    if (totalTokens >= TOKEN_LIMITS.critical) return 'CRITICAL';
+    if (totalTokens >= TOKEN_LIMITS.warning) return 'WARNING';
+    if (totalTokens >= 100000) return 'CAUTION';
+    return 'OPTIMAL';
+  };
+
+  return (
+    <Card className="w-full">
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-lg">Context Status</CardTitle>
+          <div className="flex items-center gap-2">
+            {getStatusIcon()}
+            <span className="font-semibold text-sm">{getStatusText()}</span>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Token Counter */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium">Total Tokens</span>
+            <span className="text-2xl font-bold">
+              {formatNumber(totalTokens)}
+              <span className="text-sm text-muted-foreground ml-2">
+                / {formatNumber(TOKEN_LIMITS.max)}
+              </span>
+            </span>
+          </div>
+          <Progress value={tokenPercentage} className="h-3" />
+          <div className="flex justify-between text-xs text-muted-foreground">
+            <span>0</span>
+            <span className="text-amber-500">{formatNumber(TOKEN_LIMITS.warning)}</span>
+            <span className="text-red-500">{formatNumber(TOKEN_LIMITS.critical)}</span>
+            <span>{formatNumber(TOKEN_LIMITS.max)}</span>
+          </div>
+        </div>
+
+        {/* Segmented Bar Chart */}
+        <div className="space-y-2">
+          <span className="text-sm font-medium">Context Breakdown</span>
+          <div className="w-full h-8 flex rounded-lg overflow-hidden">
+            {Object.entries(distribution).map(([type, tokens]) => {
+              if (tokens === 0) return null;
+              const width = calculatePercentage(tokens, totalTokens);
+
+              return (
+                <motion.div
+                  key={type}
+                  initial={{ width: 0 }}
+                  animate={{ width: `${width}%` }}
+                  transition={{ duration: 0.5, ease: 'easeOut' }}
+                  className={`${
+                    CONTEXT_TYPE_COLORS[type as keyof typeof CONTEXT_TYPE_COLORS]
+                  } flex items-center justify-center text-xs font-semibold text-white`}
+                  title={`${CONTEXT_TYPE_LABELS[type as keyof typeof CONTEXT_TYPE_LABELS]}: ${formatNumber(
+                    tokens
+                  )} tokens (${width}%)`}
+                >
+                  {width > 10 && `${width}%`}
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Legend */}
+        <div className="grid grid-cols-2 gap-2">
+          {Object.entries(distribution).map(([type, tokens]) => (
+            <div key={type} className="flex items-center gap-2">
+              <div
+                className={`w-3 h-3 rounded ${
+                  CONTEXT_TYPE_COLORS[type as keyof typeof CONTEXT_TYPE_COLORS]
+                }`}
+              />
+              <span className="text-xs">
+                {CONTEXT_TYPE_LABELS[type as keyof typeof CONTEXT_TYPE_LABELS]}:{' '}
+                {formatNumber(tokens)}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Performance Metrics */}
+        <div className="border-t pt-4 space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <span className="text-xs text-muted-foreground">Focus Score</span>
+              <div className="flex items-center gap-2 mt-1">
+                <Progress value={metrics.focusScore} className="h-2 flex-1" />
+                <span className="text-sm font-semibold">{metrics.focusScore}</span>
+              </div>
+            </div>
+            <div>
+              <span className="text-xs text-muted-foreground">Relevance Ratio</span>
+              <div className="flex items-center gap-2 mt-1">
+                <Progress value={metrics.relevanceRatio} className="h-2 flex-1" />
+                <span className="text-sm font-semibold">{metrics.relevanceRatio}%</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <span className="text-xs text-muted-foreground">Tool Count</span>
+            <div className="mt-1 text-sm font-semibold">
+              {metrics.toolCount}
+              <span className="text-xs text-muted-foreground ml-2">
+                (optimal: {metrics.optimalToolRange[0]}-{metrics.optimalToolRange[1]})
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Warnings */}
+        {metrics.warnings.length > 0 && (
+          <div className="border-t pt-4 space-y-2">
+            <span className="text-sm font-medium flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-500" />
+              Active Warnings
+            </span>
+            <div className="space-y-1">
+              {metrics.warnings.map((warning, index) => (
+                <Badge
+                  key={index}
+                  variant={warning.includes('CRITICAL') ? 'destructive' : 'secondary'}
+                  className="w-full justify-start text-xs py-2"
+                >
+                  {warning}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
