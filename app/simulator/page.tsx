@@ -11,7 +11,6 @@ import {
   AlertTriangle,
   Lightbulb,
   X,
-  Settings,
   CheckCircle,
   HelpCircle,
   ChevronDown,
@@ -27,9 +26,10 @@ import { createDocument } from '@/lib/simulator-engine';
 import { formatNumber, generateId } from '@/lib/utils';
 import { QuerySimulator } from '@/components/query-simulator';
 import { ErrorChainVisualizer } from '@/components/error-chain-visualizer';
+import { MetricsCheckpoint } from '@/components/metrics-checkpoint';
 import { QuerySimulationConfig, ErrorChainConfig } from '@/lib/types';
 
-type ActivePanel = 'documents' | 'tools' | 'tactics' | 'scenarios' | null;
+type ActivePanel = 'documents' | 'tools' | 'tactics' | null;
 
 export default function SimulatorPage() {
   const router = useRouter();
@@ -41,6 +41,7 @@ export default function SimulatorPage() {
   const {
     contextItems,
     totalTokens,
+    metrics,
     activeScenario,
     currentStep,
     addContextItem,
@@ -80,6 +81,25 @@ export default function SimulatorPage() {
       };
       addContextItem(toolItem);
     }
+  };
+
+  const handleAddAllTools = () => {
+    let addedCount = 0;
+    TOOL_LIBRARY.forEach((tool) => {
+      if (!contextItems.some((item) => item.id === tool.id)) {
+        const toolItem = {
+          id: tool.id,
+          type: 'tool' as const,
+          name: tool.name,
+          tokens: tool.tokens,
+          relevant: tool.relevant,
+          description: tool.description,
+        };
+        addContextItem(toolItem);
+        addedCount++;
+      }
+    });
+    showToast(`Added ${addedCount} tools to context`, 'success');
   };
 
   // Toast auto-hide
@@ -223,58 +243,6 @@ export default function SimulatorPage() {
       </div>
 
       <div className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar - Control Panel (Collapses when interactive) */}
-        <motion.div
-          className="bg-slate-800 border-r border-slate-700 overflow-y-auto"
-          initial={false}
-          animate={{
-            width: hasInteractiveComponent ? '4rem' : '16rem',
-          }}
-          transition={{
-            duration: 0.3,
-            ease: 'easeInOut',
-          }}
-        >
-          <div className="p-4 space-y-2">
-            <Button
-              variant={activePanel === 'documents' ? 'default' : 'ghost'}
-              className={`w-full ${hasInteractiveComponent ? 'justify-center px-0' : 'justify-start'}`}
-              onClick={() => setActivePanel('documents')}
-              title="Documents"
-            >
-              <FileText className="w-4 h-4" />
-              {!hasInteractiveComponent && <span className="ml-2">Documents</span>}
-            </Button>
-            <Button
-              variant={activePanel === 'tools' ? 'default' : 'ghost'}
-              className={`w-full ${hasInteractiveComponent ? 'justify-center px-0' : 'justify-start'}`}
-              onClick={() => setActivePanel('tools')}
-              title="Tools"
-            >
-              <Wrench className="w-4 h-4" />
-              {!hasInteractiveComponent && <span className="ml-2">Tools</span>}
-            </Button>
-            <Button
-              variant={activePanel === 'tactics' ? 'default' : 'ghost'}
-              className={`w-full ${hasInteractiveComponent ? 'justify-center px-0' : 'justify-start'}`}
-              onClick={() => setActivePanel('tactics')}
-              title="Tactics"
-            >
-              <Lightbulb className="w-4 h-4" />
-              {!hasInteractiveComponent && <span className="ml-2">Tactics</span>}
-            </Button>
-            <Button
-              variant={activePanel === 'scenarios' ? 'default' : 'ghost'}
-              className={`w-full ${hasInteractiveComponent ? 'justify-center px-0' : 'justify-start'}`}
-              onClick={() => setActivePanel('scenarios')}
-              title="Scenarios"
-            >
-              <Settings className="w-4 h-4" />
-              {!hasInteractiveComponent && <span className="ml-2">Scenarios</span>}
-            </Button>
-          </div>
-        </motion.div>
-
         {/* Main Content Area */}
         <div className="flex-1 overflow-y-auto p-6">
           <div className="max-w-7xl mx-auto">
@@ -284,8 +252,35 @@ export default function SimulatorPage() {
                 <ContextVisualizer />
               </div>
 
-              {/* Main Panel */}
-              <div className="lg:col-span-2">
+              {/* Main Panel with Tabs */}
+              <div className="lg:col-span-2 space-y-4">
+                {/* Horizontal Tab Navigation */}
+                <div className="flex gap-2">
+                  <Button
+                    variant={activePanel === 'documents' ? 'default' : 'ghost'}
+                    onClick={() => setActivePanel('documents')}
+                    className="flex items-center gap-2"
+                  >
+                    <FileText className="w-4 h-4" />
+                    Documents
+                  </Button>
+                  <Button
+                    variant={activePanel === 'tools' ? 'default' : 'ghost'}
+                    onClick={() => setActivePanel('tools')}
+                    className="flex items-center gap-2"
+                  >
+                    <Wrench className="w-4 h-4" />
+                    Tools
+                  </Button>
+                  <Button
+                    variant={activePanel === 'tactics' ? 'default' : 'ghost'}
+                    onClick={() => setActivePanel('tactics')}
+                    className="flex items-center gap-2"
+                  >
+                    <Lightbulb className="w-4 h-4" />
+                    Tactics
+                  </Button>
+                </div>
                 <AnimatePresence mode="wait">
                   {activePanel === 'documents' && (
                     <motion.div
@@ -354,11 +349,22 @@ export default function SimulatorPage() {
                     >
                       <Card className="bg-slate-800 border-slate-700">
                         <CardHeader>
-                          <CardTitle className="text-white">Add Tools</CardTitle>
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="text-white">Add Tools</CardTitle>
+                            <Button
+                              onClick={handleAddAllTools}
+                              size="sm"
+                              className="bg-blue-600 hover:bg-blue-700"
+                              disabled={TOOL_LIBRARY.every((tool) => contextItems.some((item) => item.id === tool.id))}
+                            >
+                              <Plus className="w-4 h-4 mr-2" />
+                              Add All Tools ({TOOL_LIBRARY.length})
+                            </Button>
+                          </div>
                         </CardHeader>
                         <CardContent className="space-y-4">
                           <div className="grid gap-3 max-h-[600px] overflow-y-auto">
-                            {TOOL_LIBRARY.slice(0, 20).map((tool) => (
+                            {TOOL_LIBRARY.map((tool) => (
                               <div
                                 key={tool.id}
                                 className="flex items-center justify-between p-4 bg-slate-700 rounded-lg hover:bg-slate-600 transition-colors"
@@ -506,74 +512,6 @@ export default function SimulatorPage() {
                       </Card>
                     </motion.div>
                   )}
-
-                  {activePanel === 'scenarios' && (
-                    <motion.div
-                      key="scenarios"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                    >
-                      <Card className="bg-slate-800 border-slate-700">
-                        <CardHeader>
-                          <CardTitle className="text-white">Available Scenarios</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3">
-                          <p className="text-slate-300 text-sm mb-4">
-                            Select a training scenario to learn different context management concepts:
-                          </p>
-
-                          <div className="space-y-3">
-                            {TRAINING_SCENARIOS.map((scenario) => (
-                              <div
-                                key={scenario.id}
-                                className={`p-4 rounded-lg border-2 transition-all ${
-                                  activeScenario?.id === scenario.id
-                                    ? 'bg-blue-900 border-blue-500'
-                                    : 'bg-slate-700 border-slate-600 hover:border-slate-500'
-                                }`}
-                              >
-                                <div className="flex items-start justify-between mb-2">
-                                  <div className="flex-1">
-                                    <div className="flex items-center gap-2 mb-2">
-                                      <h4 className="text-white font-semibold">{scenario.title}</h4>
-                                      {activeScenario?.id === scenario.id && (
-                                        <Badge className="bg-blue-600">Active</Badge>
-                                      )}
-                                    </div>
-                                    <p className="text-slate-300 text-sm mb-2">
-                                      {scenario.description}
-                                    </p>
-                                    <div className="flex gap-3 text-xs text-slate-400">
-                                      <span className="capitalize">{scenario.difficulty}</span>
-                                      <span>•</span>
-                                      <span>{scenario.estimatedTime} min</span>
-                                      <span>•</span>
-                                      <span>{scenario.steps.length} steps</span>
-                                    </div>
-                                  </div>
-                                  {activeScenario?.id !== scenario.id && (
-                                    <Button
-                                      onClick={() => {
-                                        if (confirm('Switch scenario? This will reset your progress.')) {
-                                          loadScenario(scenario);
-                                          showToast(`Loaded: ${scenario.title}`, 'info');
-                                        }
-                                      }}
-                                      size="sm"
-                                      className="ml-4 bg-blue-600 hover:bg-blue-700"
-                                    >
-                                      Load
-                                    </Button>
-                                  )}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  )}
                 </AnimatePresence>
               </div>
             </div>
@@ -668,6 +606,17 @@ export default function SimulatorPage() {
                 <p className="text-blue-100">{currentScenarioStep.instruction}</p>
               </CardContent>
             </Card>
+
+            {/* Metrics Checkpoint */}
+            {currentScenarioStep.expectedMetrics && (
+              <div className="mb-6">
+                <MetricsCheckpoint
+                  expectedMetrics={currentScenarioStep.expectedMetrics}
+                  actualMetrics={metrics}
+                  onBackClick={currentStep > 0 ? previousStep : undefined}
+                />
+              </div>
+            )}
 
             {/* Interactive Components - Now with Full Width */}
             {currentScenarioStep.interactive?.type === 'query-simulation' && (
