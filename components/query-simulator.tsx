@@ -32,22 +32,37 @@ export function QuerySimulator({ config, contextItems, onQueryExecuted }: QueryS
     setIsRunning(false);
   }, [config.query]);
 
+  // Determine if context is corrupted based on failure mode
+  const isContextCorrupted = () => {
+    const failureMode = config.failureMode || 'poisoning'; // Default to poisoning for backward compatibility
+
+    if (failureMode === 'poisoning') {
+      return contextItems.some((item) => item.poisoned);
+    } else if (failureMode === 'tool-overload') {
+      const toolCount = contextItems.filter((item) => item.type === 'tool').length;
+      const threshold = config.toolThreshold || 20; // Default threshold
+      return toolCount > threshold;
+    }
+
+    return false;
+  };
+
   // Current context state (for badge display before execution)
-  const hasPoisonedContent = contextItems.some((item) => item.poisoned);
+  const hasPoisonedContent = isContextCorrupted();
 
   // State at execution time (frozen after query runs)
   const displayedIsPoisoned = executionSnapshot?.isPoisoned ?? false;
 
   const handleRunQuery = async () => {
-    // Capture the poisoned state at execution time
-    const isPoisonedAtExecution = contextItems.some((item) => item.poisoned);
+    // Capture the corrupted state at execution time
+    const isCorruptedAtExecution = isContextCorrupted();
 
     setIsRunning(true);
     setHasRun(false);
 
     // Store execution snapshot
     setExecutionSnapshot({
-      isPoisoned: isPoisonedAtExecution,
+      isPoisoned: isCorruptedAtExecution,
       timestamp: Date.now(),
     });
 
@@ -57,8 +72,8 @@ export function QuerySimulator({ config, contextItems, onQueryExecuted }: QueryS
     const query: SimulatedQuery = {
       id: generateId(),
       query: config.query,
-      response: isPoisonedAtExecution ? config.corruptedOutput : config.expectedOutput,
-      isPoisoned: isPoisonedAtExecution,
+      response: isCorruptedAtExecution ? config.corruptedOutput : config.expectedOutput,
+      isPoisoned: isCorruptedAtExecution,
       timestamp: Date.now(),
     };
 
@@ -79,7 +94,7 @@ export function QuerySimulator({ config, contextItems, onQueryExecuted }: QueryS
             {hasPoisonedContent && (
               <Badge variant="destructive" className="text-xs">
                 <AlertTriangle className="w-3 h-3 mr-1" />
-                Poisoned Context
+                {config.failureMode === 'tool-overload' ? 'Tool Overload' : 'Poisoned Context'}
               </Badge>
             )}
           </div>
@@ -178,7 +193,11 @@ export function QuerySimulator({ config, contextItems, onQueryExecuted }: QueryS
               {displayedIsPoisoned && (
                 <div className="bg-amber-900/20 border border-amber-700 rounded-lg p-3">
                   <p className="text-amber-200 text-xs">
-                    <strong>⚠️ Notice:</strong> The poisoned document in your context caused the AI to generate incorrect information. This demonstrates how corrupted data propagates through reasoning.
+                    <strong>⚠️ Notice:</strong> {
+                      config.failureMode === 'tool-overload'
+                        ? 'Having too many tools causes analysis paralysis - the AI becomes confused about which tools to use, leading to slower, scattered responses.'
+                        : 'The poisoned document in your context caused the AI to generate incorrect information. This demonstrates how corrupted data propagates through reasoning.'
+                    }
                   </p>
                 </div>
               )}

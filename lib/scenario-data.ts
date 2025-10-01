@@ -481,58 +481,74 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Add Task Context',
         description: 'Add relevant documents',
         instruction:
-          'Add "Product Specification" and "Market Research" documents. Total: ~37,000 tokens.',
+          'Add "Product Specification" and "Market Research" documents from the Documents panel. Check that the total token count reaches around 35,000-38,000 tokens.',
         completed: false,
+        expectedMetrics: {
+          toolCount: { min: 48, max: 50 },
+          totalTokens: { min: 35000, max: 40000 },
+        },
       },
       {
         id: 'step-4',
         title: 'Simulate Query',
         description: 'Ask to analyze data',
         instruction:
-          'Query: "Analyze our market position." Simulated response takes longer, uses irrelevant tools.',
+          'Click "Run Query" below to ask about market position. Notice how having 50 tools causes confusion and slower, scattered responses.',
         completed: false,
+        interactive: {
+          type: 'query-simulation',
+          config: {
+            query: 'Analyze our market position.',
+            expectedOutput: 'Based on market research data, our position shows strong growth in mid-market segment. Using web_search and document_search tools, I found key insights: 35% market share growth, positive customer sentiment (analyze_sentiment), and competitive advantages in B2B partnerships. Report generated with visualize_data.',
+            corruptedOutput: 'Let me analyze... I have 50 tools available. Should I use database_query? Or maybe file_manager? Wait, also sql_executor could work. Actually, web_search seems relevant. But I also see calendar_manager and email_sender... Let me check with calculate_metrics. Or should I use code_interpreter? This is taking longer than expected. Found some market data but also accidentally queried the contacts database and checked the weather API. Results are scattered. (⚠️ CONFUSED: Too many tool options causing analysis paralysis)',
+            showComparison: true,
+            failureMode: 'tool-overload',
+            toolThreshold: 20,
+          },
+        },
       },
       {
         id: 'step-5',
         title: 'Focus Score Drop',
         description: 'Performance metrics suffer',
         instruction:
-          'Focus score is 45. Quality estimate: "Fair - Significant distractions present."',
+          'Check the Focus Score in the left panel. With 50 tools loaded, it should be critically low (0-10), showing "Critical - Context severely compromised." This demonstrates how tool overload destroys performance, even with relevant documents. The metrics checkpoint below will verify your progress.',
         completed: false,
+        expectedMetrics: {
+          toolCount: { min: 48, max: 50 },
+          totalTokens: { min: 35000, max: 40000 },
+        },
       },
       {
         id: 'step-6',
-        title: 'Identify Relevant Tools',
-        description: 'Analyze which tools are needed',
+        title: 'Prune to Relevant Tools',
+        description: 'Keep only tools needed for market analysis',
         instruction:
-          'For market analysis, only need: web_search, document_search, analyze_sentiment, generate_report, visualize_data.',
+          'For market analysis, you only need: web_search, document_search, analyze_sentiment, generate_report, visualize_data. Use the "Prune Tools" tactic button to reduce to optimal range (5-15 tools). Tokens will drop to ~25,000.',
         completed: false,
       },
       {
         id: 'step-7',
-        title: 'Prune to 10 Tools',
-        description: 'Keep only relevant tools',
-        instruction:
-          'Use tool pruning slider to reduce to 10 tools. Tokens drop to ~25,000.',
+        title: 'Performance Improvement',
+        description: 'Metrics improve immediately',
+        instruction: 'Check the Focus Score now - it should jump dramatically to 85+, showing "Excellent - Focused, relevant context." Notice how much better performance is with fewer tools!',
         completed: false,
+        expectedMetrics: {
+          focusScore: { min: 85, max: 100 },
+          toolCount: { min: 10, max: 15 },
+          totalTokens: { min: 23000, max: 28000 },
+        },
       },
       {
         id: 'step-8',
-        title: 'Performance Improvement',
-        description: 'Metrics improve immediately',
-        instruction: 'Focus score jumps to 85. Quality: "Excellent - Focused, relevant context."',
+        title: 'Side-by-Side Comparison',
+        description: 'Compare both approaches',
+        instruction:
+          'Reflect on the dramatic improvement:\n\n**Before (50 tools):** Focus Score was 0-10 (Critical)\n**After (15 tools):** Focus Score is now 85-100 (Excellent)\n\nThis 10x improvement demonstrates why selective tool loading is crucial for AI performance. More tools ≠ better results. Focused context = better reasoning.',
         completed: false,
       },
       {
         id: 'step-9',
-        title: 'Side-by-Side Comparison',
-        description: 'Compare both approaches',
-        instruction:
-          'Split view: 50 tools (confused, slow) vs 10 tools (focused, fast).',
-        completed: false,
-      },
-      {
-        id: 'step-10',
         title: 'Optimal Range Lesson',
         description: 'Understand the principle',
         instruction:

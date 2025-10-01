@@ -49,6 +49,11 @@ export interface ScenarioStep {
     type: 'query-simulation' | 'error-chain-visual' | 'document-add';
     config: QuerySimulationConfig | ErrorChainConfig;
   };
+  expectedMetrics?: {
+    focusScore?: { min: number; max: number };
+    toolCount?: { min: number; max: number };
+    totalTokens?: { min: number; max: number };
+  };
 }
 
 export interface Scenario {
@@ -171,6 +176,8 @@ export interface QuerySimulationConfig {
   expectedOutput: string;
   corruptedOutput: string;
   showComparison?: boolean;
+  failureMode?: 'poisoning' | 'tool-overload'; // How to determine if context is corrupted
+  toolThreshold?: number; // For tool-overload mode: show corrupted output if tools > this number
 }
 
 export interface ErrorChainConfig {
