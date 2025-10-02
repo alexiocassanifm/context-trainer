@@ -200,3 +200,160 @@ export interface SimulatedQuery {
   isPoisoned: boolean;
   timestamp: number;
 }
+
+// ============================================================================
+// MULTI-AGENT SYSTEM TYPES
+// ============================================================================
+
+export interface ExecutionStep {
+  id: string;
+  timestamp: number; // Relative to execution start (ms)
+  action: string; // e.g., "Read(api.md)"
+  actionType: 'read' | 'search' | 'grep' | 'fetch' | 'analyze' | 'compute';
+  tokensAdded: number;
+  currentContextSize: number;
+  description: string;
+}
+
+export interface AgentExecution {
+  id: string;
+  agentId: string;
+  startTime: number;
+  endTime: number;
+  timeline: ExecutionStep[];
+  peakContextTokens: number;
+  outputTokens: number; // Always 2-3k
+  outputContent: string;
+  outputSummary: string;
+  keyFindings: string[];
+  duration: number; // ms
+  compressionRatio: number; // percentage
+}
+
+export interface MultiAgent {
+  id: string;
+  name: string;
+  specialty: string; // 'research' | 'data' | 'security' | 'performance' | 'documentation' | 'quality'
+  description: string;
+  color: string;
+
+  // System configuration
+  systemPrompt: string;
+  systemPromptTokens: number;
+
+  // Tools selection (subset of TOOL_LIBRARY)
+  selectedToolIds: string[];
+  toolsTokens: number; // Sum of all selected tools (~200 per tool)
+
+  // Commands (0 tokens until used)
+  commands: string[];
+
+  // Calculated metrics
+  initialContextTokens: number; // systemPromptTokens + toolsTokens
+
+  // Execution results (populated after execution)
+  execution?: AgentExecution;
+
+  // Metadata
+  createdAt: number;
+}
+
+export interface OrchestratorExecution {
+  id: string;
+  systemPromptTokens: number;
+
+  // Inputs from agents
+  agentOutputs: Array<{
+    agentId: string;
+    agentName: string;
+    tokens: number;
+    content: string;
+    summary: string;
+  }>;
+
+  totalInputTokens: number; // Sum of all agent outputs + system prompt
+  focusScore: number; // High because context is small
+
+  // Final synthesis
+  finalOutput: string;
+  confidence: number; // 0-1
+
+  // Timing
+  startTime: number;
+  endTime: number;
+  duration: number;
+}
+
+export interface MultiAgentExecution {
+  id: string;
+
+  // Metadata
+  startTime: number;
+  endTime: number;
+  totalDuration: number;
+
+  // Participating agents
+  agentExecutions: AgentExecution[];
+
+  // Orchestrator synthesis
+  orchestrator: OrchestratorExecution;
+
+  // Comparison metrics
+  singleAgentApproach: {
+    totalContextTokens: number;
+    toolCount: number;
+    focusScore: number;
+    warnings: string[];
+  };
+
+  multiAgentApproach: {
+    agentsUsed: number;
+    totalOriginalContext: number; // Sum of all agent peak contexts
+    orchestratorInputTokens: number; // Much smaller!
+    tokenReductionPercentage: number;
+    orchestratorFocusScore: number;
+  };
+
+  // The improvement
+  improvement: {
+    tokenReduction: number; // percentage
+    focusScoreGain: number; // percentage
+    explanation: string;
+  };
+}
+
+export interface AgentSystemState {
+  multiAgents: MultiAgent[];
+  currentExecution: MultiAgentExecution | null;
+  selectedAgentId: string | null;
+}
+
+// ============================================================================
+// PROGRESSIVE EXECUTION TYPES
+// ============================================================================
+
+export type ExecutionPhase = 'idle' | 'playing' | 'paused' | 'completed';
+
+export interface TimelineStep {
+  id: string;
+  agentId: string;
+  agentName: string;
+  agentColor: string;
+  stepType: 'agent-action' | 'orchestrator-action';
+  action: string;
+  actionType: 'read' | 'search' | 'grep' | 'fetch' | 'analyze' | 'compute';
+  tokensAdded: number;
+  currentContextSize: number;
+  description: string;
+  timestamp: number; // Relative to execution start
+}
+
+export interface ExecutionProgress {
+  phase: ExecutionPhase;
+  currentStepIndex: number;
+  totalSteps: number;
+  visibleSteps: TimelineStep[];
+  animationSpeed: number; // ms per step
+  precomputedResults: MultiAgentExecution | null;
+  intervalId: number | null;
+}

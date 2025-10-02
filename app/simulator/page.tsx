@@ -27,9 +27,11 @@ import { formatNumber, generateId } from '@/lib/utils';
 import { QuerySimulator } from '@/components/query-simulator';
 import { ErrorChainVisualizer } from '@/components/error-chain-visualizer';
 import { MetricsCheckpoint } from '@/components/metrics-checkpoint';
+import { AgentConfigPanel } from '@/components/agent-system/AgentConfigPanel';
+import { ExecutionModal } from '@/components/agent-system/ExecutionModal';
 import { QuerySimulationConfig, ErrorChainConfig } from '@/lib/types';
 
-type ActivePanel = 'documents' | 'tools' | 'tactics' | null;
+type ActivePanel = 'documents' | 'tools' | 'tactics' | 'agents' | null;
 
 export default function SimulatorPage() {
   const router = useRouter();
@@ -280,6 +282,14 @@ export default function SimulatorPage() {
                     <Lightbulb className="w-4 h-4" />
                     Tactics
                   </Button>
+                  <Button
+                    variant={activePanel === 'agents' ? 'default' : 'ghost'}
+                    onClick={() => setActivePanel('agents')}
+                    className="flex items-center gap-2"
+                  >
+                    <Wrench className="w-4 h-4" />
+                    Agents
+                  </Button>
                 </div>
                 <AnimatePresence mode="wait">
                   {activePanel === 'documents' && (
@@ -394,6 +404,24 @@ export default function SimulatorPage() {
                               </div>
                             ))}
                           </div>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  )}
+
+                  {activePanel === 'agents' && (
+                    <motion.div
+                      key="agents"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                    >
+                      <Card className="bg-slate-800 border-slate-700">
+                        <CardHeader>
+                          <CardTitle className="text-white">Multi-Agent System</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <AgentConfigPanel />
                         </CardContent>
                       </Card>
                     </motion.div>
@@ -766,6 +794,9 @@ export default function SimulatorPage() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Execution Modal */}
+      <ExecutionModal />
 
       {/* Help Modal */}
       <AnimatePresence>

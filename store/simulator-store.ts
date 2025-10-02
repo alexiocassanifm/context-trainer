@@ -6,10 +6,15 @@ import {
   Tool,
   Scenario,
   SimulatedQuery,
+  MultiAgent,
+  MultiAgentExecution,
+  ExecutionProgress,
+  TimelineStep,
 } from '@/lib/types';
 import { calculatePerformanceMetrics } from '@/lib/context-calculator';
 import { createAgent, createDocument } from '@/lib/simulator-engine';
 import { generateId } from '@/lib/utils';
+import { executeMultiAgentSystem } from '@/lib/agent-simulator';
 
 interface SimulatorStore extends SimulatorState {
   // Context management
@@ -18,13 +23,34 @@ interface SimulatorStore extends SimulatorState {
   updateContextItem: (id: string, updates: Partial<ContextItem>) => void;
   clearContext: () => void;
 
-  // Agent management
+  // Agent management (legacy - keeping for compatibility)
   addAgent: (agent: Agent) => void;
   removeAgent: (id: string) => void;
   updateAgent: (id: string, updates: Partial<Agent>) => void;
   selectAgent: (id: string | null) => void;
   addToolsToAgent: (agentId: string, tools: Tool[]) => void;
   removeToolFromAgent: (agentId: string, toolId: string) => void;
+
+  // Multi-Agent System management
+  multiAgents: MultiAgent[];
+  currentExecution: MultiAgentExecution | null;
+  selectedMultiAgentId: string | null;
+  executionProgress: ExecutionProgress;
+  createMultiAgent: (agent: Omit<MultiAgent, 'id' | 'createdAt'>) => void;
+  updateMultiAgent: (id: string, updates: Partial<MultiAgent>) => void;
+  deleteMultiAgent: (id: string) => void;
+  selectMultiAgent: (id: string | null) => void;
+  executeMultiAgents: () => void;
+  clearExecution: () => void;
+
+  // Progressive Execution Controls
+  startProgressiveExecution: () => void;
+  playExecution: () => void;
+  pauseExecution: () => void;
+  stepForward: () => void;
+  stepBackward: () => void;
+  setSpeed: (ms: number) => void;
+  resetExecution: () => void;
 
   // Scenario management
   loadScenario: (scenario: Scenario) => void;
@@ -73,8 +99,28 @@ const initialState: SimulatorState = {
   simulatedQueries: [],
 };
 
-export const useSimulatorStore = create<SimulatorStore>((set, get) => ({
+// Initial execution progress state
+const initialExecutionProgress: ExecutionProgress = {
+  phase: 'idle',
+  currentStepIndex: 0,
+  totalSteps: 0,
+  visibleSteps: [],
+  animationSpeed: 500,
+  precomputedResults: null,
+  intervalId: null,
+};
+
+// Extended initial state for multi-agent system
+const extendedInitialState = {
   ...initialState,
+  multiAgents: [] as MultiAgent[],
+  currentExecution: null as MultiAgentExecution | null,
+  selectedMultiAgentId: null as string | null,
+  executionProgress: initialExecutionProgress,
+};
+
+export const useSimulatorStore = create<SimulatorStore>((set, get) => ({
+  ...extendedInitialState,
 
   // Context management
   addContextItem: (item) => {
@@ -313,6 +359,361 @@ export const useSimulatorStore = create<SimulatorStore>((set, get) => ({
     set((state) => ({ showTutorial: !state.showTutorial }));
   },
 
+  // Multi-Agent System management
+  createMultiAgent: (agentData) => {
+    const newAgent: MultiAgent = {
+      ...agentData,
+      id: generateId(),
+      createdAt: Date.now(),
+    };
+
+    set((state) => ({
+      multiAgents: [...state.multiAgents, newAgent],
+      selectedMultiAgentId: newAgent.id,
+    }));
+  },
+
+  updateMultiAgent: (id, updates) => {
+    set((state) => ({
+      multiAgents: state.multiAgents.map((agent) =>
+        agent.id === id ? { ...agent, ...updates } : agent
+      ),
+    }));
+  },
+
+  deleteMultiAgent: (id) => {
+    set((state) => {
+      const multiAgents = state.multiAgents.filter((agent) => agent.id !== id);
+      const selectedMultiAgentId =
+        state.selectedMultiAgentId === id ? null : state.selectedMultiAgentId;
+
+      return {
+        multiAgents,
+        selectedMultiAgentId,
+      };
+    });
+  },
+
+  selectMultiAgent: (id) => {
+    set({ selectedMultiAgentId: id });
+  },
+
+  executeMultiAgents: () => {
+    const state = get();
+
+    if (state.multiAgents.length < 1) {
+      console.warn('Need at least 1 agent to execute multi-agent system');
+      return;
+    }
+
+    // Use progressive execution system
+    get().startProgressiveExecution();
+  },
+
+  clearExecution: () => {
+    const state = get();
+    // Clear interval if running
+    if (state.executionProgress.intervalId !== null) {
+      clearInterval(state.executionProgress.intervalId);
+    }
+
+    set({
+      currentExecution: null,
+      multiAgents: get().multiAgents.map((agent) => ({
+        ...agent,
+        execution: undefined,
+      })),
+      executionProgress: initialExecutionProgress,
+    });
+  },
+
+  // Progressive Execution Controls
+  startProgressiveExecution: () => {
+    const state = get();
+
+    // Pre-compute execution results
+    const execution = executeMultiAgentSystem(state.multiAgents, state.contextItems);
+
+    // Flatten timeline into linear steps
+    const flatTimeline: TimelineStep[] = [];
+
+    // Add agent execution steps
+    execution.agentExecutions.forEach((agentExec) => {
+      const agent = state.multiAgents.find((a) => a.id === agentExec.agentId);
+      if (!agent) return;
+
+      agentExec.timeline.forEach((step) => {
+        flatTimeline.push({
+          id: step.id,
+          agentId: agent.id,
+          agentName: agent.name,
+          agentColor: agent.color,
+          stepType: 'agent-action',
+          action: step.action,
+          actionType: step.actionType,
+          tokensAdded: step.tokensAdded,
+          currentContextSize: step.currentContextSize,
+          description: step.description,
+          timestamp: step.timestamp,
+        });
+      });
+    });
+
+    // Add orchestrator steps
+    const orchestratorSteps: TimelineStep[] = [
+      {
+        id: generateId(),
+        agentId: 'orchestrator',
+        agentName: 'Orchestrator',
+        agentColor: '#8B5CF6',
+        stepType: 'orchestrator-action',
+        action: 'Receive agent outputs',
+        actionType: 'analyze',
+        tokensAdded: 0,
+        currentContextSize: execution.orchestrator.totalInputTokens,
+        description: `Receiving ${execution.orchestrator.agentOutputs.length} condensed outputs from specialists`,
+        timestamp: flatTimeline[flatTimeline.length - 1]?.timestamp + 2000 || 0,
+      },
+      {
+        id: generateId(),
+        agentId: 'orchestrator',
+        agentName: 'Orchestrator',
+        agentColor: '#8B5CF6',
+        stepType: 'orchestrator-action',
+        action: 'Synthesize final report',
+        actionType: 'compute',
+        tokensAdded: 0,
+        currentContextSize: execution.orchestrator.totalInputTokens,
+        description: 'Combining insights into comprehensive analysis',
+        timestamp: flatTimeline[flatTimeline.length - 1]?.timestamp + 4000 || 2000,
+      },
+    ];
+
+    flatTimeline.push(...orchestratorSteps);
+
+    // Update state with precomputed results
+    set({
+      currentExecution: execution,
+      executionProgress: {
+        phase: 'paused',
+        currentStepIndex: 0,
+        totalSteps: flatTimeline.length,
+        visibleSteps: [],
+        animationSpeed: state.executionProgress.animationSpeed,
+        precomputedResults: execution,
+        intervalId: null,
+      },
+      multiAgents: state.multiAgents.map((agent) => {
+        const agentExecution = execution.agentExecutions.find(
+          (exec) => exec.agentId === agent.id
+        );
+        return agentExecution ? { ...agent, execution: agentExecution } : agent;
+      }),
+    });
+  },
+
+  playExecution: () => {
+    const state = get();
+    if (state.executionProgress.phase === 'completed') return;
+
+    // Clear existing interval if any
+    if (state.executionProgress.intervalId !== null) {
+      clearInterval(state.executionProgress.intervalId);
+    }
+
+    // Start interval
+    const intervalId = window.setInterval(() => {
+      get().stepForward();
+    }, state.executionProgress.animationSpeed);
+
+    set({
+      executionProgress: {
+        ...state.executionProgress,
+        phase: 'playing',
+        intervalId,
+      },
+    });
+  },
+
+  pauseExecution: () => {
+    const state = get();
+
+    if (state.executionProgress.intervalId !== null) {
+      clearInterval(state.executionProgress.intervalId);
+    }
+
+    set({
+      executionProgress: {
+        ...state.executionProgress,
+        phase: 'paused',
+        intervalId: null,
+      },
+    });
+  },
+
+  stepForward: () => {
+    const state = get();
+    const { precomputedResults, currentStepIndex, totalSteps } = state.executionProgress;
+
+    if (!precomputedResults) return;
+    if (currentStepIndex >= totalSteps) {
+      // Execution complete
+      get().pauseExecution();
+      set({
+        executionProgress: {
+          ...state.executionProgress,
+          phase: 'completed',
+        },
+      });
+      return;
+    }
+
+    // Get all timeline steps
+    const flatTimeline: TimelineStep[] = [];
+
+    precomputedResults.agentExecutions.forEach((agentExec) => {
+      const agent = state.multiAgents.find((a) => a.id === agentExec.agentId);
+      if (!agent) return;
+
+      agentExec.timeline.forEach((step) => {
+        flatTimeline.push({
+          id: step.id,
+          agentId: agent.id,
+          agentName: agent.name,
+          agentColor: agent.color,
+          stepType: 'agent-action',
+          action: step.action,
+          actionType: step.actionType,
+          tokensAdded: step.tokensAdded,
+          currentContextSize: step.currentContextSize,
+          description: step.description,
+          timestamp: step.timestamp,
+        });
+      });
+    });
+
+    // Add orchestrator steps
+    const lastTimestamp = flatTimeline[flatTimeline.length - 1]?.timestamp || 0;
+    flatTimeline.push(
+      {
+        id: generateId(),
+        agentId: 'orchestrator',
+        agentName: 'Orchestrator',
+        agentColor: '#8B5CF6',
+        stepType: 'orchestrator-action',
+        action: 'Receive agent outputs',
+        actionType: 'analyze',
+        tokensAdded: 0,
+        currentContextSize: precomputedResults.orchestrator.totalInputTokens,
+        description: `Receiving ${precomputedResults.orchestrator.agentOutputs.length} condensed outputs`,
+        timestamp: lastTimestamp + 2000,
+      },
+      {
+        id: generateId(),
+        agentId: 'orchestrator',
+        agentName: 'Orchestrator',
+        agentColor: '#8B5CF6',
+        stepType: 'orchestrator-action',
+        action: 'Synthesize final report',
+        actionType: 'compute',
+        tokensAdded: 0,
+        currentContextSize: precomputedResults.orchestrator.totalInputTokens,
+        description: 'Combining insights into comprehensive analysis',
+        timestamp: lastTimestamp + 4000,
+      }
+    );
+
+    // Reveal next step
+    const newVisibleSteps = flatTimeline.slice(0, currentStepIndex + 1);
+
+    set({
+      executionProgress: {
+        ...state.executionProgress,
+        currentStepIndex: currentStepIndex + 1,
+        visibleSteps: newVisibleSteps,
+      },
+    });
+  },
+
+  stepBackward: () => {
+    const state = get();
+    const { currentStepIndex } = state.executionProgress;
+
+    if (currentStepIndex <= 0) return;
+
+    // Get all timeline steps
+    const flatTimeline: TimelineStep[] = [];
+
+    if (!state.executionProgress.precomputedResults) return;
+
+    state.executionProgress.precomputedResults.agentExecutions.forEach((agentExec) => {
+      const agent = state.multiAgents.find((a) => a.id === agentExec.agentId);
+      if (!agent) return;
+
+      agentExec.timeline.forEach((step) => {
+        flatTimeline.push({
+          id: step.id,
+          agentId: agent.id,
+          agentName: agent.name,
+          agentColor: agent.color,
+          stepType: 'agent-action',
+          action: step.action,
+          actionType: step.actionType,
+          tokensAdded: step.tokensAdded,
+          currentContextSize: step.currentContextSize,
+          description: step.description,
+          timestamp: step.timestamp,
+        });
+      });
+    });
+
+    // Hide last visible step
+    const newVisibleSteps = flatTimeline.slice(0, currentStepIndex - 1);
+
+    set({
+      executionProgress: {
+        ...state.executionProgress,
+        currentStepIndex: currentStepIndex - 1,
+        visibleSteps: newVisibleSteps,
+        phase: 'paused',
+      },
+    });
+  },
+
+  setSpeed: (ms: number) => {
+    const state = get();
+    const wasPlaying = state.executionProgress.phase === 'playing';
+
+    // If playing, pause and restart with new speed
+    if (wasPlaying) {
+      get().pauseExecution();
+    }
+
+    set({
+      executionProgress: {
+        ...state.executionProgress,
+        animationSpeed: ms,
+      },
+    });
+
+    if (wasPlaying) {
+      get().playExecution();
+    }
+  },
+
+  resetExecution: () => {
+    const state = get();
+
+    if (state.executionProgress.intervalId !== null) {
+      clearInterval(state.executionProgress.intervalId);
+    }
+
+    set({
+      executionProgress: initialExecutionProgress,
+      currentExecution: null,
+    });
+  },
+
   // Utility
   recalculateMetrics: () => {
     set((state) => {
@@ -332,7 +733,7 @@ export const useSimulatorStore = create<SimulatorStore>((set, get) => ({
 
   reset: () => {
     set((state) => ({
-      ...initialState,
+      ...extendedInitialState,
       isDarkMode: state.isDarkMode, // Preserve theme preference
     }));
   },
