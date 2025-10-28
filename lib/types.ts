@@ -1,6 +1,6 @@
 // Core type definitions for Context Training Simulator
 
-export type ContextItemType = 'system' | 'document' | 'tool' | 'history' | 'agent';
+export type ContextItemType = 'system' | 'document' | 'tool' | 'history' | 'agent' | 'skill';
 export type FailureMode = 'poisoning' | 'distraction' | 'confusion' | 'clash';
 export type DocumentSize = 'small' | 'medium' | 'large' | 'custom';
 export type IsolationMode = 'shared' | 'dedicated';
@@ -14,6 +14,16 @@ export interface ContextItem {
   poisoned?: boolean;
   timestamp?: number;
   description?: string;
+  skill?: SkillData; // For items of type 'skill'
+}
+
+export interface SkillData {
+  tier: 1 | 2 | 3; // Current loading tier
+  metadataTokens: number; // Tier 1: ~100 tokens
+  instructionsTokens: number; // Tier 2: ~5000 tokens
+  resourcesSize: number; // Tier 3: accessed but not loaded
+  triggered: boolean; // Whether skill has been activated (moved to Tier 2)
+  resourcesAccessed: boolean; // Whether Tier 3 resources have been accessed
 }
 
 export interface Tool {
@@ -46,8 +56,8 @@ export interface ScenarioStep {
   completed: boolean;
   highlightElements?: string[];
   interactive?: {
-    type: 'query-simulation' | 'error-chain-visual' | 'document-add';
-    config: QuerySimulationConfig | ErrorChainConfig;
+    type: 'query-simulation' | 'error-chain-visual' | 'document-add' | 'progressive-disclosure-visual';
+    config: QuerySimulationConfig | ErrorChainConfig | ProgressiveDisclosureConfig;
   };
   expectedMetrics?: {
     focusScore?: { min: number; max: number };
@@ -66,6 +76,8 @@ export interface Scenario {
   steps: ScenarioStep[];
   failureMode?: FailureMode;
   initialState?: Partial<SimulatorState>;
+  availableDocumentIds?: string[]; // Filter documents shown in this scenario
+  availableToolIds?: string[]; // Filter tools shown in this scenario
 }
 
 export interface PerformanceMetrics {
@@ -149,7 +161,7 @@ export const TOKEN_LIMITS: TokenThreshold = {
   max: 200000,
 };
 
-export const OPTIMAL_TOOL_RANGE: [number, number] = [5, 15];
+export const OPTIMAL_TOOL_RANGE: [number, number] = [5, 30];
 
 export const CONTEXT_DEGRADATION_THRESHOLD = 32000;
 
@@ -160,6 +172,7 @@ export const CONTEXT_TYPE_COLORS: Record<ContextItemType, string> = {
   tool: 'bg-yellow-500',
   history: 'bg-purple-500',
   agent: 'bg-orange-500',
+  skill: 'bg-cyan-500',
 };
 
 export const CONTEXT_TYPE_LABELS: Record<ContextItemType, string> = {
@@ -168,6 +181,7 @@ export const CONTEXT_TYPE_LABELS: Record<ContextItemType, string> = {
   tool: 'Tool Definitions',
   history: 'Conversation History',
   agent: 'Agent Outputs',
+  skill: 'Agent Skills',
 };
 
 // Query simulation types
@@ -176,8 +190,9 @@ export interface QuerySimulationConfig {
   expectedOutput: string;
   corruptedOutput: string;
   showComparison?: boolean;
-  failureMode?: 'poisoning' | 'tool-overload'; // How to determine if context is corrupted
+  failureMode?: 'poisoning' | 'tool-overload' | 'document-overload'; // How to determine if context is corrupted
   toolThreshold?: number; // For tool-overload mode: show corrupted output if tools > this number
+  tokenThreshold?: number; // For document-overload mode: show corrupted output if total tokens > this number
 }
 
 export interface ErrorChainConfig {
@@ -199,6 +214,19 @@ export interface SimulatedQuery {
   response: string;
   isPoisoned: boolean;
   timestamp: number;
+}
+
+export interface ProgressiveDisclosureConfig {
+  mode: 'tier-animation' | 'comparison';
+  skills: Array<{
+    name: string;
+    metadataTokens: number;
+    instructionsTokens: number;
+    resourcesSize: number;
+    color: string;
+  }>;
+  showComparison?: boolean; // Show side-by-side traditional vs skills
+  traditionalTokens?: number; // For comparison mode
 }
 
 // ============================================================================

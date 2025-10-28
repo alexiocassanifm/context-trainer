@@ -120,6 +120,27 @@ export function ContextVisualizer() {
           ))}
         </div>
 
+        {/* Skills Detail (if any skills present) */}
+        {contextItems.some(item => item.type === 'skill') && (
+          <div className="border-t pt-4 space-y-2">
+            <span className="text-sm font-medium">Skills Loaded</span>
+            <div className="space-y-2">
+              {contextItems
+                .filter(item => item.type === 'skill' && item.skill)
+                .map((item) => (
+                  <div key={item.id} className="flex items-center justify-between text-xs bg-cyan-500/10 p-2 rounded border border-cyan-500/30">
+                    <span className="font-medium text-cyan-300">{item.name}</span>
+                    <Badge className="bg-cyan-500/20 text-cyan-300 border-cyan-500 text-xs">
+                      {item.skill?.tier === 1 && 'Tier 1: Metadata'}
+                      {item.skill?.tier === 2 && 'Tier 2: Instructions'}
+                      {item.skill?.tier === 3 && 'Tier 3: Resources Accessed'}
+                    </Badge>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+
         {/* Performance Metrics */}
         <div className="border-t pt-4 space-y-3">
           <div className="grid grid-cols-2 gap-3">

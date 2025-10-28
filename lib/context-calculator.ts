@@ -7,19 +7,52 @@ import {
 } from './types';
 
 export function calculateTotalTokens(items: ContextItem[]): number {
-  return items.reduce((sum, item) => sum + item.tokens, 0);
+  return items.reduce((sum, item) => {
+    // For skills, count tokens based on tier
+    if (item.type === 'skill' && item.skill) {
+      if (item.skill.tier === 1) {
+        return sum + item.skill.metadataTokens;
+      } else if (item.skill.tier === 2) {
+        return sum + item.skill.metadataTokens + item.skill.instructionsTokens;
+      } else if (item.skill.tier === 3) {
+        // Tier 3: resources are accessed but NOT loaded into context
+        return sum + item.skill.metadataTokens + item.skill.instructionsTokens;
+      }
+    }
+    return sum + item.tokens;
+  }, 0);
 }
 
 export function calculateRelevantTokens(items: ContextItem[]): number {
   return items
     .filter(item => item.relevant !== false)
-    .reduce((sum, item) => sum + item.tokens, 0);
+    .reduce((sum, item) => {
+      // For skills, count tokens based on tier
+      if (item.type === 'skill' && item.skill) {
+        if (item.skill.tier === 1) {
+          return sum + item.skill.metadataTokens;
+        } else if (item.skill.tier === 2 || item.skill.tier === 3) {
+          return sum + item.skill.metadataTokens + item.skill.instructionsTokens;
+        }
+      }
+      return sum + item.tokens;
+    }, 0);
 }
 
 export function calculateIrrelevantTokens(items: ContextItem[]): number {
   return items
     .filter(item => item.relevant === false)
-    .reduce((sum, item) => sum + item.tokens, 0);
+    .reduce((sum, item) => {
+      // For skills, count tokens based on tier
+      if (item.type === 'skill' && item.skill) {
+        if (item.skill.tier === 1) {
+          return sum + item.skill.metadataTokens;
+        } else if (item.skill.tier === 2 || item.skill.tier === 3) {
+          return sum + item.skill.metadataTokens + item.skill.instructionsTokens;
+        }
+      }
+      return sum + item.tokens;
+    }, 0);
 }
 
 export function calculateRelevanceRatio(
@@ -41,23 +74,37 @@ export function calculateFocusScore(
 ): number {
   let score = 100;
 
-  // Penalize for too many or too few tools
-  if (toolCount < OPTIMAL_TOOL_RANGE[0]) {
-    score -= (OPTIMAL_TOOL_RANGE[0] - toolCount) * 5;
-  } else if (toolCount > OPTIMAL_TOOL_RANGE[1]) {
-    score -= (toolCount - OPTIMAL_TOOL_RANGE[1]) * 3;
+  // Penalize for too many or too few tools - LIGHT penalty (tools are also tokens)
+  if (toolCount > 30) {
+    // Only penalize if significantly over optimal range
+    score -= (toolCount - 30) * 1;
+  } else if (toolCount < 5) {
+    // Light penalty for missing essential tools
+    score -= (5 - toolCount) * 2;
   }
+  // Optimal range 5-30 tools: no penalty
 
   // Penalize for low relevance ratio
   if (relevanceRatio < 80) {
     score -= (80 - relevanceRatio) * 0.5;
   }
 
-  // Penalize for excessive context size
-  if (totalTokens > CONTEXT_DEGRADATION_THRESHOLD) {
-    const excess = totalTokens - CONTEXT_DEGRADATION_THRESHOLD;
-    const penaltyFactor = excess / 10000;
-    score -= penaltyFactor * 2;
+  // Penalize for context size - PRIMARY penalty with 2 zones for continuity
+  if (totalTokens > 10000) {
+    const excess = totalTokens - 10000;
+    let tokenPenalty;
+
+    if (excess <= 22000) {
+      // Zone 1: 10k-32k → gentle gradual penalty
+      tokenPenalty = (excess / 10000) * 1.5;
+    } else {
+      // Zone 2: >32k → steeper penalty (adjusted to compensate for lighter tool penalty)
+      const basePenalty = (22000 / 10000) * 1.5; // = 3.3
+      const additionalExcess = excess - 22000;
+      tokenPenalty = basePenalty + (additionalExcess / 10000) * 3; // Increased from 2 to 3
+    }
+
+    score -= tokenPenalty;
   }
 
   return Math.max(0, Math.min(100, Math.round(score)));
@@ -81,9 +128,9 @@ export function generateWarnings(
   }
 
   // Tool-based warnings
-  if (toolCount > OPTIMAL_TOOL_RANGE[1]) {
+  if (toolCount > 30) {
     warnings.push(
-      `Too many tools loaded (${toolCount}). Optimal range is ${OPTIMAL_TOOL_RANGE[0]}-${OPTIMAL_TOOL_RANGE[1]}.`
+      `Too many tools loaded (${toolCount}). Optimal range is ${OPTIMAL_TOOL_RANGE[0]}-${OPTIMAL_TOOL_RANGE[1]}. Tools are tokens too!`
     );
   } else if (toolCount < OPTIMAL_TOOL_RANGE[0] && toolCount > 0) {
     warnings.push('Very few tools loaded. May lack necessary capabilities.');
@@ -156,10 +203,20 @@ export function getTokenDistribution(items: ContextItem[]) {
     tool: 0,
     history: 0,
     agent: 0,
+    skill: 0,
   };
 
   items.forEach(item => {
-    distribution[item.type] += item.tokens;
+    if (item.type === 'skill' && item.skill) {
+      // For skills, count based on tier
+      if (item.skill.tier === 1) {
+        distribution.skill += item.skill.metadataTokens;
+      } else if (item.skill.tier === 2 || item.skill.tier === 3) {
+        distribution.skill += item.skill.metadataTokens + item.skill.instructionsTokens;
+      }
+    } else {
+      distribution[item.type] += item.tokens;
+    }
   });
 
   return distribution;

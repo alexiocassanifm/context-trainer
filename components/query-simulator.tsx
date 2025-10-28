@@ -42,6 +42,18 @@ export function QuerySimulator({ config, contextItems, onQueryExecuted }: QueryS
       const toolCount = contextItems.filter((item) => item.type === 'tool').length;
       const threshold = config.toolThreshold || 20; // Default threshold
       return toolCount > threshold;
+    } else if (failureMode === 'document-overload') {
+      // Calculate total tokens
+      const totalTokens = contextItems.reduce((sum, item) => {
+        if (item.type === 'skill' && item.skill) {
+          // For skills, count based on tier
+          if (item.skill.tier === 1) return sum + item.skill.metadataTokens;
+          return sum + item.skill.metadataTokens + item.skill.instructionsTokens;
+        }
+        return sum + item.tokens;
+      }, 0);
+      const threshold = config.tokenThreshold || 100000; // Default to 100k tokens
+      return totalTokens > threshold;
     }
 
     return false;
@@ -94,7 +106,9 @@ export function QuerySimulator({ config, contextItems, onQueryExecuted }: QueryS
             {hasPoisonedContent && (
               <Badge variant="destructive" className="text-xs">
                 <AlertTriangle className="w-3 h-3 mr-1" />
-                {config.failureMode === 'tool-overload' ? 'Tool Overload' : 'Poisoned Context'}
+                {config.failureMode === 'tool-overload' && 'Tool Overload'}
+                {config.failureMode === 'document-overload' && 'Document Overload'}
+                {(!config.failureMode || config.failureMode === 'poisoning') && 'Poisoned Context'}
               </Badge>
             )}
           </div>

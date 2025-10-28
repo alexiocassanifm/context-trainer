@@ -14,6 +14,7 @@ import {
   CheckCircle,
   HelpCircle,
   ChevronDown,
+  Zap,
 } from 'lucide-react';
 import { useSimulatorStore } from '@/store/simulator-store';
 import { ContextVisualizer } from '@/components/context-visualizer';
@@ -22,16 +23,17 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { DOCUMENT_TEMPLATES, TRAINING_SCENARIOS } from '@/lib/scenario-data';
 import { TOOL_LIBRARY } from '@/lib/tool-library';
-import { createDocument } from '@/lib/simulator-engine';
+import { createDocument, createSkill } from '@/lib/simulator-engine';
 import { formatNumber, generateId } from '@/lib/utils';
 import { QuerySimulator } from '@/components/query-simulator';
 import { ErrorChainVisualizer } from '@/components/error-chain-visualizer';
+import { ProgressiveDisclosureVisual } from '@/components/progressive-disclosure-visual';
 import { MetricsCheckpoint } from '@/components/metrics-checkpoint';
 import { AgentConfigPanel } from '@/components/agent-system/AgentConfigPanel';
 import { ExecutionModal } from '@/components/agent-system/ExecutionModal';
-import { QuerySimulationConfig, ErrorChainConfig } from '@/lib/types';
+import { QuerySimulationConfig, ErrorChainConfig, ProgressiveDisclosureConfig } from '@/lib/types';
 
-type ActivePanel = 'documents' | 'tools' | 'tactics' | 'agents' | null;
+type ActivePanel = 'documents' | 'skills' | 'tools' | 'tactics' | 'agents' | null;
 
 export default function SimulatorPage() {
   const router = useRouter();
@@ -39,6 +41,7 @@ export default function SimulatorPage() {
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' } | null>(null);
   const [showHelp, setShowHelp] = useState(false);
   const [progressExpanded, setProgressExpanded] = useState(false);
+  const [showMetricsModal, setShowMetricsModal] = useState(false);
 
   const {
     contextItems,
@@ -60,6 +63,31 @@ export default function SimulatorPage() {
   const handleAddDocument = (templateId: string) => {
     const template = DOCUMENT_TEMPLATES.find((t) => t.id === templateId);
     if (template) {
+      // Check if this is a skill template (IDs starting with 'skill-')
+      if (template.id.startsWith('skill-')) {
+        // Map skill templates to their tier configuration
+        const skillConfig: { [key: string]: { instructions: number; resources: number } } = {
+          'skill-pdf': { instructions: 5000, resources: 50000 },
+          'skill-excel': { instructions: 4800, resources: 40000 },
+          'skill-report': { instructions: 4500, resources: 35000 },
+        };
+
+        const config = skillConfig[template.id];
+        if (config) {
+          const skill = createSkill(
+            template.name,
+            template.tokens, // metadataTokens (100)
+            config.instructions,
+            config.resources,
+            template.description
+          );
+          addContextItem(skill);
+          showToast(`⚡ Skill added: ${template.name}`, 'success');
+          return;
+        }
+      }
+
+      // Regular document
       const doc = createDocument(
         template.name,
         template.tokens,
@@ -189,6 +217,34 @@ export default function SimulatorPage() {
     }
   };
 
+  // Helper function to get metrics badge color based on status
+  const getMetricsBadgeColor = (
+    actualMetrics: typeof metrics,
+    expectedMetrics: { focusScore?: { min: number; max: number }; toolCount?: { min: number; max: number }; totalTokens?: { min: number; max: number } }
+  ) => {
+    const getStatus = (actual: number, expected?: { min: number; max: number }) => {
+      if (!expected) return 'on-track';
+      const { min, max } = expected;
+      const tolerance = (max - min) * 0.2;
+      if (actual >= min - tolerance && actual <= max + tolerance) return 'on-track';
+      const significantDeviation = Math.abs(actual - ((min + max) / 2)) > (max - min);
+      return significantDeviation ? 'major-issue' : 'slight-deviation';
+    };
+
+    const statuses = [];
+    if (expectedMetrics.focusScore) statuses.push(getStatus(actualMetrics.focusScore, expectedMetrics.focusScore));
+    if (expectedMetrics.toolCount) statuses.push(getStatus(actualMetrics.toolCount, expectedMetrics.toolCount));
+    if (expectedMetrics.totalTokens) statuses.push(getStatus(actualMetrics.totalTokens, expectedMetrics.totalTokens));
+
+    const overallStatus = statuses.every(s => s === 'on-track') ? 'on-track'
+      : statuses.some(s => s === 'major-issue') ? 'major-issue'
+      : 'slight-deviation';
+
+    return overallStatus === 'on-track' ? 'bg-green-600 hover:bg-green-700'
+      : overallStatus === 'slight-deviation' ? 'bg-yellow-600 hover:bg-yellow-700'
+      : 'bg-red-600 hover:bg-red-700';
+  };
+
   const currentScenarioStep = activeScenario?.steps[currentStep];
   const hasInteractiveComponent = currentScenarioStep?.interactive?.type != null;
 
@@ -213,6 +269,14 @@ export default function SimulatorPage() {
                 <span className="text-slate-400 text-sm">
                   Step {currentStep + 1} of {activeScenario.steps.length}
                 </span>
+                {currentScenarioStep?.expectedMetrics && (
+                  <Badge
+                    className={`cursor-pointer transition-all ${getMetricsBadgeColor(metrics, currentScenarioStep.expectedMetrics)}`}
+                    onClick={() => setShowMetricsModal(true)}
+                  >
+                    📊 Check Metrics
+                  </Badge>
+                )}
               </div>
             )}
           </div>
@@ -267,6 +331,14 @@ export default function SimulatorPage() {
                     Documents
                   </Button>
                   <Button
+                    variant={activePanel === 'skills' ? 'default' : 'ghost'}
+                    onClick={() => setActivePanel('skills')}
+                    className="flex items-center gap-2"
+                  >
+                    <Zap className="w-4 h-4" />
+                    Skills
+                  </Button>
+                  <Button
                     variant={activePanel === 'tools' ? 'default' : 'ghost'}
                     onClick={() => setActivePanel('tools')}
                     className="flex items-center gap-2"
@@ -305,45 +377,145 @@ export default function SimulatorPage() {
                         </CardHeader>
                         <CardContent className="space-y-4">
                           <div className="grid gap-3">
-                            {DOCUMENT_TEMPLATES.map((template) => (
-                              <div
-                                key={template.id}
-                                className="flex items-center justify-between p-4 bg-slate-700 rounded-lg hover:bg-slate-600 transition-colors"
-                              >
-                                <div className="flex-1">
-                                  <div className="flex items-center gap-2 mb-1">
-                                    <span className="font-medium text-white">
-                                      {template.name}
-                                    </span>
-                                    <Badge
-                                      variant={template.relevant ? 'default' : 'secondary'}
-                                      className="text-xs"
+                            {DOCUMENT_TEMPLATES
+                              .filter(template => {
+                                // Exclude skill templates from Documents panel
+                                if (template.id.startsWith('skill-')) return false;
+                                // If scenario has filtering, only show those IDs
+                                if (activeScenario?.availableDocumentIds) {
+                                  return activeScenario.availableDocumentIds.includes(template.id);
+                                }
+                                return true;
+                              })
+                              .map((template) => {
+                                const isAdded = contextItems.some(item =>
+                                  item.type === 'document' && item.name === template.name
+                                );
+                                return (
+                                  <div
+                                    key={template.id}
+                                    className="flex items-center justify-between p-4 bg-slate-700 rounded-lg hover:bg-slate-600 transition-colors"
+                                  >
+                                    <div className="flex-1">
+                                      <div className="flex items-center gap-2 mb-1">
+                                        <span className="font-medium text-white">
+                                          {template.name}
+                                        </span>
+                                        <Badge
+                                          variant={template.relevant ? 'default' : 'secondary'}
+                                          className="text-xs"
+                                        >
+                                          {template.relevant ? 'Relevant' : 'Irrelevant'}
+                                        </Badge>
+                                        {template.poisoned && (
+                                          <Badge variant="destructive" className="text-xs">
+                                            <AlertTriangle className="w-3 h-3 mr-1" />
+                                            Contains Errors
+                                          </Badge>
+                                        )}
+                                        {isAdded && (
+                                          <Badge variant="outline" className="text-xs text-green-400 border-green-400">
+                                            <CheckCircle className="w-3 h-3 mr-1" />
+                                            Added
+                                          </Badge>
+                                        )}
+                                      </div>
+                                      <p className="text-sm text-slate-300">
+                                        {template.description}
+                                      </p>
+                                      <p className="text-xs text-slate-400 mt-1">
+                                        {formatNumber(template.tokens)} tokens
+                                      </p>
+                                    </div>
+                                    <Button
+                                      onClick={() => handleAddDocument(template.id)}
+                                      size="sm"
+                                      className="ml-4"
+                                      disabled={isAdded}
                                     >
-                                      {template.relevant ? 'Relevant' : 'Irrelevant'}
-                                    </Badge>
-                                    {template.poisoned && (
-                                      <Badge variant="destructive" className="text-xs">
-                                        <AlertTriangle className="w-3 h-3 mr-1" />
-                                        Contains Errors
-                                      </Badge>
-                                    )}
+                                      {isAdded ? <CheckCircle className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                                    </Button>
                                   </div>
-                                  <p className="text-sm text-slate-300">
-                                    {template.description}
-                                  </p>
-                                  <p className="text-xs text-slate-400 mt-1">
-                                    {formatNumber(template.tokens)} tokens
-                                  </p>
-                                </div>
-                                <Button
-                                  onClick={() => handleAddDocument(template.id)}
-                                  size="sm"
-                                  className="ml-4"
-                                >
-                                  <Plus className="w-4 h-4" />
-                                </Button>
-                              </div>
-                            ))}
+                                );
+                              })}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  )}
+
+                  {activePanel === 'skills' && (
+                    <motion.div
+                      key="skills"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                    >
+                      <Card className="bg-slate-800 border-slate-700">
+                        <CardHeader>
+                          <CardTitle className="text-white flex items-center gap-2">
+                            <Zap className="w-5 h-5 text-cyan-400" />
+                            Add Skills
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          <p className="text-slate-300 text-sm">
+                            Skills use progressive disclosure to load in 3 tiers: metadata (~100 tokens),
+                            instructions (~5k tokens when triggered), and resources (accessed but not loaded).
+                          </p>
+                          <div className="grid gap-3">
+                            {DOCUMENT_TEMPLATES
+                              .filter(template => {
+                                // Only show skill templates in Skills panel
+                                if (!template.id.startsWith('skill-')) return false;
+                                // If scenario has filtering, only show those IDs
+                                if (activeScenario?.availableDocumentIds) {
+                                  return activeScenario.availableDocumentIds.includes(template.id);
+                                }
+                                return true;
+                              })
+                              .map((template) => {
+                                const isAdded = contextItems.some(item =>
+                                  item.type === 'skill' && item.name === template.name
+                                );
+                                return (
+                                  <div
+                                    key={template.id}
+                                    className="flex items-center justify-between p-4 bg-slate-700 rounded-lg hover:bg-slate-600 transition-colors border-l-4 border-cyan-500"
+                                  >
+                                    <div className="flex-1">
+                                      <div className="flex items-center gap-2 mb-1">
+                                        <span className="font-medium text-white">
+                                          {template.name}
+                                        </span>
+                                        <Badge variant="outline" className="text-xs text-cyan-400 border-cyan-400">
+                                          Skill
+                                        </Badge>
+                                        {isAdded && (
+                                          <Badge variant="outline" className="text-xs text-green-400 border-green-400">
+                                            <CheckCircle className="w-3 h-3 mr-1" />
+                                            Added
+                                          </Badge>
+                                        )}
+                                      </div>
+                                      <p className="text-sm text-slate-300">
+                                        {template.description}
+                                      </p>
+                                      <p className="text-xs text-slate-400 mt-1">
+                                        {formatNumber(template.tokens)} tokens (Tier 1)
+                                      </p>
+                                    </div>
+                                    <Button
+                                      onClick={() => handleAddDocument(template.id)}
+                                      size="sm"
+                                      className="ml-4 bg-cyan-600 hover:bg-cyan-700"
+                                      disabled={isAdded}
+                                    >
+                                      {isAdded ? <CheckCircle className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                                    </Button>
+                                  </div>
+                                );
+                              })}
                           </div>
                         </CardContent>
                       </Card>
@@ -374,35 +546,52 @@ export default function SimulatorPage() {
                         </CardHeader>
                         <CardContent className="space-y-4">
                           <div className="grid gap-3 max-h-[600px] overflow-y-auto">
-                            {TOOL_LIBRARY.map((tool) => (
-                              <div
-                                key={tool.id}
-                                className="flex items-center justify-between p-4 bg-slate-700 rounded-lg hover:bg-slate-600 transition-colors"
-                              >
-                                <div className="flex-1">
-                                  <div className="flex items-center gap-2 mb-1">
-                                    <span className="font-medium text-white">
-                                      {tool.name}
-                                    </span>
-                                    <Badge variant="outline" className="text-xs">
-                                      {tool.category}
-                                    </Badge>
+                            {TOOL_LIBRARY
+                              .filter(tool => {
+                                // If scenario has filtering, only show those IDs
+                                if (activeScenario?.availableToolIds) {
+                                  return activeScenario.availableToolIds.includes(tool.id);
+                                }
+                                return true;
+                              })
+                              .map((tool) => {
+                                const isAdded = contextItems.some((item) => item.id === tool.id);
+                                return (
+                                  <div
+                                    key={tool.id}
+                                    className="flex items-center justify-between p-4 bg-slate-700 rounded-lg hover:bg-slate-600 transition-colors"
+                                  >
+                                    <div className="flex-1">
+                                      <div className="flex items-center gap-2 mb-1">
+                                        <span className="font-medium text-white">
+                                          {tool.name}
+                                        </span>
+                                        <Badge variant="outline" className="text-xs">
+                                          {tool.category}
+                                        </Badge>
+                                        {isAdded && (
+                                          <Badge variant="outline" className="text-xs text-green-400 border-green-400">
+                                            <CheckCircle className="w-3 h-3 mr-1" />
+                                            Added
+                                          </Badge>
+                                        )}
+                                      </div>
+                                      <p className="text-sm text-slate-300">{tool.description}</p>
+                                      <p className="text-xs text-slate-400 mt-1">
+                                        ~{tool.tokens} tokens
+                                      </p>
+                                    </div>
+                                    <Button
+                                      onClick={() => handleAddTool(tool.id)}
+                                      size="sm"
+                                      className="ml-4"
+                                      disabled={isAdded}
+                                    >
+                                      {isAdded ? <CheckCircle className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                                    </Button>
                                   </div>
-                                  <p className="text-sm text-slate-300">{tool.description}</p>
-                                  <p className="text-xs text-slate-400 mt-1">
-                                    ~{tool.tokens} tokens
-                                  </p>
-                                </div>
-                                <Button
-                                  onClick={() => handleAddTool(tool.id)}
-                                  size="sm"
-                                  className="ml-4"
-                                  disabled={contextItems.some((item) => item.id === tool.id)}
-                                >
-                                  <Plus className="w-4 h-4" />
-                                </Button>
-                              </div>
-                            ))}
+                                );
+                              })}
                           </div>
                         </CardContent>
                       </Card>
@@ -635,16 +824,7 @@ export default function SimulatorPage() {
               </CardContent>
             </Card>
 
-            {/* Metrics Checkpoint */}
-            {currentScenarioStep.expectedMetrics && (
-              <div className="mb-6">
-                <MetricsCheckpoint
-                  expectedMetrics={currentScenarioStep.expectedMetrics}
-                  actualMetrics={metrics}
-                  onBackClick={currentStep > 0 ? previousStep : undefined}
-                />
-              </div>
-            )}
+            {/* Metrics Checkpoint removed - now accessible via badge in top bar */}
 
             {/* Interactive Components - Now with Full Width */}
             {currentScenarioStep.interactive?.type === 'query-simulation' && (
@@ -666,6 +846,14 @@ export default function SimulatorPage() {
                   config={currentScenarioStep.interactive.config as ErrorChainConfig}
                   contextItems={contextItems}
                   animated={true}
+                />
+              </div>
+            )}
+
+            {currentScenarioStep.interactive?.type === 'progressive-disclosure-visual' && (
+              <div className="mb-6">
+                <ProgressiveDisclosureVisual
+                  config={currentScenarioStep.interactive.config as ProgressiveDisclosureConfig}
                 />
               </div>
             )}
@@ -797,6 +985,53 @@ export default function SimulatorPage() {
 
       {/* Execution Modal */}
       <ExecutionModal />
+
+      {/* Metrics Modal */}
+      <AnimatePresence>
+        {showMetricsModal && currentScenarioStep?.expectedMetrics && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-6"
+            onClick={() => setShowMetricsModal(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-slate-900 rounded-lg shadow-2xl max-w-2xl w-full"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="sticky top-0 bg-slate-800 border-b border-slate-700 px-6 py-4 flex items-center justify-between rounded-t-lg">
+                <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                  <span className="text-2xl">📊</span>
+                  Metrics Checkpoint
+                </h2>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setShowMetricsModal(false)}
+                  className="text-slate-400 hover:text-white"
+                >
+                  <X className="w-5 h-5" />
+                </Button>
+              </div>
+
+              <div className="p-6">
+                <MetricsCheckpoint
+                  expectedMetrics={currentScenarioStep.expectedMetrics}
+                  actualMetrics={metrics}
+                  onBackClick={() => {
+                    setShowMetricsModal(false);
+                    if (currentStep > 0) previousStep();
+                  }}
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Help Modal */}
       <AnimatePresence>

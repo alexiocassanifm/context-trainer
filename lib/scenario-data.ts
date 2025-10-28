@@ -101,6 +101,74 @@ export const DOCUMENT_TEMPLATES: DocumentTemplate[] = [
     relevant: false,
     poisoned: true,
   },
+  // Skills Revolution Scenario - Traditional Documentation Bundles
+  {
+    id: 'bundle-pdf-docs',
+    name: 'PDF API Documentation (Complete)',
+    size: 'large',
+    tokens: 50000,
+    description: 'Comprehensive PDF manipulation API reference with all methods, parameters, and examples',
+    relevant: true,
+  },
+  {
+    id: 'bundle-excel-guide',
+    name: 'Excel Processing Guide (Complete)',
+    size: 'large',
+    tokens: 40000,
+    description: 'Full Excel processing documentation covering reading, writing, formulas, and formatting',
+    relevant: true,
+  },
+  {
+    id: 'bundle-report-templates',
+    name: 'Report Templates Library (Complete)',
+    size: 'large',
+    tokens: 35000,
+    description: 'Complete collection of report templates, styles, and generation examples',
+    relevant: true,
+  },
+  // Skills Revolution Scenario - Task Documents
+  {
+    id: 'data-spreadsheet',
+    name: 'Customer Data Spreadsheet',
+    size: 'medium',
+    tokens: 15000,
+    description: 'Excel file with customer sales data to be processed',
+    relevant: true,
+  },
+  {
+    id: 'source-pdf',
+    name: 'Source PDF Document',
+    size: 'medium',
+    tokens: 10000,
+    description: 'PDF document that needs to be analyzed and included in report',
+    relevant: true,
+  },
+  // Skills Revolution Scenario - Skills (these will be added as special skill items)
+  // Note: These are marked as 'custom' size but will be converted to skill type when added
+  {
+    id: 'skill-pdf',
+    name: 'PDF Skill (Tier 1)',
+    size: 'small',
+    tokens: 100,
+    description: '⚡ Skill: PDF manipulation - Tier 1 (Metadata only). Triggers to 5.1k when needed. 50k resources accessed on-demand.',
+    relevant: true,
+  },
+  {
+    id: 'skill-excel',
+    name: 'Excel Skill (Tier 1)',
+    size: 'small',
+    tokens: 100,
+    description: '⚡ Skill: Excel processing - Tier 1 (Metadata only). Triggers to 4.9k when needed. 40k resources accessed on-demand.',
+    relevant: true,
+  },
+  {
+    id: 'skill-report',
+    name: 'Report Skill (Tier 1)',
+    size: 'small',
+    tokens: 100,
+    description: '⚡ Skill: Report generation - Tier 1 (Metadata only). Triggers to 4.6k when needed. 35k resources accessed on-demand.',
+    relevant: true,
+  },
 ];
 
 export const TRAINING_SCENARIOS: Scenario[] = [
@@ -473,7 +541,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Notice the Warning',
         description: 'System flags tool overload',
         instruction:
-          'Warning: "Too many tools loaded (50). Optimal range is 5-15."',
+          'Warning: "Too many tools loaded (50). Optimal range is 5-30." But even within the range, having unnecessary tools creates cognitive overhead.',
         completed: false,
       },
       {
@@ -524,7 +592,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Prune to Relevant Tools',
         description: 'Keep only tools needed for market analysis',
         instruction:
-          'For market analysis, you only need: web_search, document_search, analyze_sentiment, generate_report, visualize_data. Use the "Prune Tools" tactic button to reduce to optimal range (5-15 tools). Tokens will drop to ~25,000.',
+          'For market analysis, you only need: web_search, document_search, analyze_sentiment, generate_report, visualize_data (~5 specific tools). Use the "Prune Tools" tactic button to keep only the first 15 tools. Tokens will drop to ~25,000.',
         completed: false,
       },
       {
@@ -558,7 +626,256 @@ export const TRAINING_SCENARIOS: Scenario[] = [
     ],
   },
 
-  // Scenario 4: The Multi-Agent Rescue
+  // Scenario 4: The Skills Revolution
+  {
+    id: 'skills-revolution',
+    title: 'The Skills Revolution',
+    description:
+      'Discover how skills use progressive disclosure to provide unlimited knowledge without context penalties.',
+    difficulty: 'intermediate',
+    estimatedTime: 15,
+    learningObjectives: [
+      'Understand the 3-tier progressive disclosure model',
+      'See how skills load metadata-only until triggered',
+      'Learn why skills enable unbounded complexity',
+      'Compare traditional vs skills-based context usage',
+    ],
+    availableDocumentIds: [
+      // Traditional documentation bundles
+      'bundle-pdf-docs',
+      'bundle-excel-guide',
+      'bundle-report-templates',
+      // Task documents
+      'data-spreadsheet',
+      'source-pdf',
+      // Skills
+      'skill-pdf',
+      'skill-excel',
+      'skill-report',
+    ],
+    failureMode: 'distraction',
+    steps: [
+      {
+        id: 'step-1',
+        title: 'The Challenge',
+        description: 'Complex task requiring extensive documentation',
+        instruction:
+          'Imagine you need to build a system that manipulates PDFs, processes Excel files, and generates reports. Each requires extensive documentation.',
+        completed: false,
+      },
+      {
+        id: 'step-2',
+        title: 'Traditional Approach: Load All Documentation',
+        description: 'Add complete documentation bundles',
+        instruction:
+          'Add all three documentation bundles from the Documents panel: "PDF API Documentation (Complete)", "Excel Processing Guide (Complete)", and "Report Templates Library (Complete)". Total: 125,000 tokens!',
+        completed: false,
+        expectedMetrics: {
+          totalTokens: { min: 120000, max: 130000 },
+        },
+      },
+      {
+        id: 'step-3',
+        title: 'Context Explosion',
+        description: 'Check the damage',
+        instruction:
+          'Warning: "Context size above 32k tokens!" Focus Score drops to ~56 (Fair). And you haven\'t even started working yet - this is just the documentation! You\'re already at 125,000 tokens before doing any actual work.',
+        completed: false,
+        expectedMetrics: {
+          totalTokens: { min: 120000, max: 130000 },
+          focusScore: { min: 54, max: 60 },
+        },
+      },
+      {
+        id: 'step-4',
+        title: 'Add the Actual Work',
+        description: 'Load documents to process',
+        instruction:
+          'Now add the actual task documents: "Customer Data Spreadsheet" and "Source PDF Document". Total: 150,000 tokens. Focus Score drops further to ~51 (Fair). Still not good enough!',
+        completed: false,
+        expectedMetrics: {
+          totalTokens: { min: 145000, max: 155000 },
+          focusScore: { min: 49, max: 54 },
+        },
+      },
+      {
+        id: 'step-5',
+        title: 'The Query Test',
+        description: 'Try to work with this context',
+        instruction:
+          'Click "Run Query" below. Notice how the AI is confused and slow, drowning in documentation before it even attempts the task.',
+        completed: false,
+        interactive: {
+          type: 'query-simulation',
+          config: {
+            query: 'Create a PDF report from the Excel customer data',
+            expectedOutput:
+              'I\'ll process the customer data from Excel, extract key metrics, and generate a professional PDF report with visualizations and insights.',
+            corruptedOutput:
+              'Let me search through the documentation... I see PDF methods, Excel functions, report templates... There are 847 PDF API methods to consider... Which Excel reading approach should I use? I found 23 report template options... This is overwhelming. Let me start over and review the documentation again... (⚠️ OVERLOADED: 150k tokens of docs causing analysis paralysis)',
+            showComparison: true,
+            failureMode: 'document-overload',
+            tokenThreshold: 100000,
+          },
+        },
+      },
+      {
+        id: 'step-6',
+        title: 'The Problem',
+        description: 'Impossible tradeoff',
+        instruction:
+          'Traditional approach forces a choice: Load all documentation (context explosion) OR work without knowledge (poor results). There must be a better way...',
+        completed: false,
+      },
+      {
+        id: 'step-7',
+        title: 'Clear Context & Introduce Skills',
+        description: 'Start fresh with skills',
+        instruction:
+          'Use "Context Reset" in the Tactics panel to clear everything. Now we\'ll try the Skills approach instead.',
+        completed: false,
+      },
+      {
+        id: 'step-8',
+        title: 'Tier 1: Load Skills Metadata Only',
+        description: 'Skills start in metadata-only mode',
+        instruction:
+          'Click the Skills panel (⚡ tab next to Documents). Find the 3 skills: "PDF Skill (Tier 1)", "Excel Skill (Tier 1)", and "Report Skill (Tier 1)". Add all 3. Each loads ONLY metadata (name + description) = 100 tokens each. Total: 300 tokens! Watch the animation below show how skills load in tiers (press Play ▶️, it will pause after each skill). Check the Context Status panel on the left to see they appear as "Tier 1: Metadata".',
+        completed: false,
+        expectedMetrics: {
+          totalTokens: { min: 250, max: 350 },
+        },
+        interactive: {
+          type: 'progressive-disclosure-visual',
+          config: {
+            mode: 'tier-animation',
+            skills: [
+              {
+                name: 'PDF Skill',
+                metadataTokens: 100,
+                instructionsTokens: 5000,
+                resourcesSize: 50000,
+                color: 'bg-blue-500',
+              },
+              {
+                name: 'Excel Skill',
+                metadataTokens: 100,
+                instructionsTokens: 4800,
+                resourcesSize: 40000,
+                color: 'bg-green-500',
+              },
+              {
+                name: 'Report Skill',
+                metadataTokens: 100,
+                instructionsTokens: 4500,
+                resourcesSize: 35000,
+                color: 'bg-purple-500',
+              },
+            ],
+          },
+        },
+      },
+      {
+        id: 'step-9',
+        title: 'Add Task Documents',
+        description: 'Add the actual work',
+        instruction:
+          'Add "Customer Data Spreadsheet" and "Source PDF Document" again. Total: 25,300 tokens (300 skills + 25,000 documents). Focus Score: ~88 (Excellent)! Notice the massive difference from traditional approach.',
+        completed: false,
+        expectedMetrics: {
+          totalTokens: { min: 24000, max: 26000 },
+          focusScore: { min: 85, max: 95 },
+        },
+      },
+      {
+        id: 'step-10',
+        title: 'Tier 2: Skill Triggered',
+        description: 'Watch progressive loading',
+        instruction:
+          'When the query mentions "Excel", the Excel-skill automatically triggers, loading its full instructions (4.8k tokens). Total: 30.1k. Focus Score: ~87 (Excellent). Still maintains excellent performance! The animation below shows this triggering.',
+        completed: false,
+        interactive: {
+          type: 'progressive-disclosure-visual',
+          config: {
+            mode: 'tier-animation',
+            skills: [
+              {
+                name: 'Excel Skill',
+                metadataTokens: 100,
+                instructionsTokens: 4800,
+                resourcesSize: 40000,
+                color: 'bg-green-500',
+              },
+            ],
+          },
+        },
+      },
+      {
+        id: 'step-11',
+        title: 'Tier 3: Resource Access',
+        description: 'On-demand without context penalty',
+        instruction:
+          'The Excel-skill accesses 40k tokens of reference materials (formula examples, formatting guides) via filesystem WITHOUT loading them into context. Accessed: 40k. Context consumed: 0k additional! This is the magic of progressive disclosure.',
+        completed: false,
+        interactive: {
+          type: 'progressive-disclosure-visual',
+          config: {
+            mode: 'tier-animation',
+            skills: [
+              {
+                name: 'Excel Skill',
+                metadataTokens: 100,
+                instructionsTokens: 4800,
+                resourcesSize: 40000,
+                color: 'bg-green-500',
+              },
+            ],
+          },
+        },
+      },
+      {
+        id: 'step-12',
+        title: 'The Revolution',
+        description: 'Side-by-side comparison',
+        instruction:
+          'Compare the approaches:\n\n**Traditional:** 150k tokens upfront, Focus: 51 (Fair), Confused responses\n\n**Skills:** 30k tokens (80% reduction!), Focus: 87 (Excellent), Fast & accurate responses\n\n**Key Lesson:** Skills load knowledge progressively (Metadata → Instructions → Resources). You get unlimited power with minimal context penalties. This changes everything!',
+        completed: false,
+        interactive: {
+          type: 'progressive-disclosure-visual',
+          config: {
+            mode: 'comparison',
+            skills: [
+              {
+                name: 'PDF Skill',
+                metadataTokens: 100,
+                instructionsTokens: 5000,
+                resourcesSize: 50000,
+                color: 'bg-blue-500',
+              },
+              {
+                name: 'Excel Skill',
+                metadataTokens: 100,
+                instructionsTokens: 4800,
+                resourcesSize: 40000,
+                color: 'bg-green-500',
+              },
+              {
+                name: 'Report Skill',
+                metadataTokens: 100,
+                instructionsTokens: 4500,
+                resourcesSize: 35000,
+                color: 'bg-purple-500',
+              },
+            ],
+            showComparison: true,
+            traditionalTokens: 150000,
+          },
+        },
+      },
+    ],
+  },
+
+  // Scenario 5: The Multi-Agent Rescue
   {
     id: 'multi-agent-rescue',
     title: 'The Multi-Agent Rescue',

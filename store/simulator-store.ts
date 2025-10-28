@@ -23,6 +23,10 @@ interface SimulatorStore extends SimulatorState {
   updateContextItem: (id: string, updates: Partial<ContextItem>) => void;
   clearContext: () => void;
 
+  // Skill management
+  triggerSkill: (skillId: string) => void;
+  accessSkillResources: (skillId: string) => void;
+
   // Agent management (legacy - keeping for compatibility)
   addAgent: (agent: Agent) => void;
   removeAgent: (id: string) => void;
@@ -172,6 +176,70 @@ export const useSimulatorStore = create<SimulatorStore>((set, get) => ({
       contextItems: [],
       metrics: initialMetrics,
       totalTokens: 0,
+    });
+  },
+
+  // Skill management
+  triggerSkill: (skillId) => {
+    set((state) => {
+      const contextItems = state.contextItems.map((item) => {
+        if (item.id === skillId && item.type === 'skill' && item.skill) {
+          // Advance from Tier 1 to Tier 2
+          if (item.skill.tier === 1) {
+            return {
+              ...item,
+              tokens: item.skill.metadataTokens + item.skill.instructionsTokens,
+              skill: {
+                ...item.skill,
+                tier: 2 as const,
+                triggered: true,
+              },
+            };
+          }
+        }
+        return item;
+      });
+
+      const metrics = calculatePerformanceMetrics(contextItems);
+      const totalTokens = metrics.totalTokens;
+
+      return {
+        contextItems,
+        metrics,
+        totalTokens,
+      };
+    });
+  },
+
+  accessSkillResources: (skillId) => {
+    set((state) => {
+      const contextItems = state.contextItems.map((item) => {
+        if (item.id === skillId && item.type === 'skill' && item.skill) {
+          // Advance from Tier 2 to Tier 3 (resources accessed but not loaded)
+          if (item.skill.tier === 2) {
+            return {
+              ...item,
+              // Note: token count does NOT change - resources are accessed via filesystem
+              skill: {
+                ...item.skill,
+                tier: 3 as const,
+                resourcesAccessed: true,
+              },
+            };
+          }
+        }
+        return item;
+      });
+
+      // Metrics don't change because no additional tokens are loaded
+      const metrics = calculatePerformanceMetrics(contextItems);
+      const totalTokens = metrics.totalTokens;
+
+      return {
+        contextItems,
+        metrics,
+        totalTokens,
+      };
     });
   },
 

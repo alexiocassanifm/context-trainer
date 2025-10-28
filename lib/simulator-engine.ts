@@ -257,3 +257,91 @@ export function applyRAGFiltering(
   const relevant = documents.filter(item => item.relevant !== false);
   return relevant.slice(0, 3);
 }
+
+// ============================================================================
+// SKILLS MANAGEMENT FUNCTIONS
+// ============================================================================
+
+export function createSkill(
+  name: string,
+  metadataTokens: number,
+  instructionsTokens: number,
+  resourcesSize: number,
+  description?: string
+): ContextItem {
+  return {
+    id: generateId(),
+    type: 'skill',
+    name,
+    tokens: metadataTokens, // Initial token count (Tier 1)
+    relevant: true,
+    timestamp: Date.now(),
+    description: description || `Skill with progressive disclosure: Tier 1 (${metadataTokens}), Tier 2 (+${instructionsTokens}), Tier 3 (${resourcesSize} accessed)`,
+    skill: {
+      tier: 1,
+      metadataTokens,
+      instructionsTokens,
+      resourcesSize,
+      triggered: false,
+      resourcesAccessed: false,
+    },
+  };
+}
+
+export function triggerSkill(skill: ContextItem): ContextItem {
+  if (skill.type !== 'skill' || !skill.skill) {
+    throw new Error('Can only trigger items of type "skill"');
+  }
+
+  if (skill.skill.tier !== 1) {
+    // Already triggered
+    return skill;
+  }
+
+  return {
+    ...skill,
+    tokens: skill.skill.metadataTokens + skill.skill.instructionsTokens,
+    skill: {
+      ...skill.skill,
+      tier: 2,
+      triggered: true,
+    },
+  };
+}
+
+export function accessSkillResources(skill: ContextItem): ContextItem {
+  if (skill.type !== 'skill' || !skill.skill) {
+    throw new Error('Can only access resources of items of type "skill"');
+  }
+
+  if (skill.skill.tier < 2) {
+    throw new Error('Skill must be triggered (Tier 2) before accessing resources');
+  }
+
+  // Note: accessing resources does NOT increase token count
+  // Resources are accessed via filesystem without loading into context
+  return {
+    ...skill,
+    skill: {
+      ...skill.skill,
+      tier: 3,
+      resourcesAccessed: true,
+    },
+  };
+}
+
+export function countSkills(items: ContextItem[]): {
+  total: number;
+  tier1: number;
+  tier2: number;
+  tier3: number;
+} {
+  const skills = items.filter(item => item.type === 'skill' && item.skill);
+
+  return {
+    total: skills.length,
+    tier1: skills.filter(s => s.skill?.tier === 1).length,
+    tier2: skills.filter(s => s.skill?.tier === 2).length,
+    tier3: skills.filter(s => s.skill?.tier === 3).length,
+  };
+}
