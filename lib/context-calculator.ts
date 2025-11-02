@@ -74,15 +74,12 @@ export function calculateFocusScore(
 ): number {
   let score = 100;
 
-  // Penalize for too many or too few tools - LIGHT penalty (tools are also tokens)
+  // Penalize for too many tools (analysis paralysis)
   if (toolCount > 30) {
-    // Only penalize if significantly over optimal range
+    // Penalty for significantly over optimal range
     score -= (toolCount - 30) * 1;
-  } else if (toolCount < 5) {
-    // Light penalty for missing essential tools
-    score -= (5 - toolCount) * 2;
   }
-  // Optimal range 5-30 tools: no penalty
+  // No penalty for having few tools - focus score measures context cleanliness, not completeness
 
   // Penalize for low relevance ratio
   if (relevanceRatio < 80) {
@@ -94,13 +91,13 @@ export function calculateFocusScore(
     const excess = totalTokens - 10000;
     let tokenPenalty;
 
-    if (excess <= 22000) {
-      // Zone 1: 10k-32k → gentle gradual penalty
+    if (excess <= 65000) {
+      // Zone 1: 10k-75k → gentle gradual penalty
       tokenPenalty = (excess / 10000) * 1.5;
     } else {
-      // Zone 2: >32k → steeper penalty (adjusted to compensate for lighter tool penalty)
-      const basePenalty = (22000 / 10000) * 1.5; // = 3.3
-      const additionalExcess = excess - 22000;
+      // Zone 2: >75k → steeper penalty (adjusted to compensate for lighter tool penalty)
+      const basePenalty = (65000 / 10000) * 1.5; // = 9.75
+      const additionalExcess = excess - 65000;
       tokenPenalty = basePenalty + (additionalExcess / 10000) * 3; // Increased from 2 to 3
     }
 
@@ -124,16 +121,14 @@ export function generateWarnings(
   } else if (totalTokens >= TOKEN_LIMITS.warning) {
     warnings.push('WARNING: Context approaching 150k tokens. Performance may degrade.');
   } else if (totalTokens >= CONTEXT_DEGRADATION_THRESHOLD) {
-    warnings.push('Context size above 32k tokens. Consider summarization or pruning.');
+    warnings.push('Context size above 75k tokens. Consider summarization or pruning.');
   }
 
   // Tool-based warnings
   if (toolCount > 30) {
     warnings.push(
-      `Too many tools loaded (${toolCount}). Optimal range is ${OPTIMAL_TOOL_RANGE[0]}-${OPTIMAL_TOOL_RANGE[1]}. Tools are tokens too!`
+      `Too many tools loaded (${toolCount}). Optimal range is ${OPTIMAL_TOOL_RANGE[0]}-${OPTIMAL_TOOL_RANGE[1]}. Analysis paralysis risk!`
     );
-  } else if (toolCount < OPTIMAL_TOOL_RANGE[0] && toolCount > 0) {
-    warnings.push('Very few tools loaded. May lack necessary capabilities.');
   }
 
   // Relevance warnings

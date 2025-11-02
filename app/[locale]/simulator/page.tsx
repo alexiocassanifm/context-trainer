@@ -16,6 +16,7 @@ import {
   ChevronDown,
   Zap,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useSimulatorStore } from '@/store/simulator-store';
 import { ContextVisualizer } from '@/components/context-visualizer';
 import { Button } from '@/components/ui/button';
@@ -37,6 +38,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 type ActivePanel = 'documents' | 'skills' | 'tools' | 'tactics' | 'agents' | null;
 
 export default function SimulatorPage() {
+  const t = useTranslations('common');
   const router = useRouter();
   const [activePanel, setActivePanel] = useState<ActivePanel>('documents');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' } | null>(null);
@@ -269,7 +271,7 @@ export default function SimulatorPage() {
               className="text-slate-300 hover:text-white"
             >
               <Home className="w-4 h-4 mr-2" />
-              Home
+              {t('navigation.home')}
             </Button>
             <LanguageSwitcher />
             {activeScenario && (
@@ -295,7 +297,7 @@ export default function SimulatorPage() {
               <div className="text-2xl font-bold text-white">
                 {formatNumber(totalTokens)}
               </div>
-              <div className="text-xs text-slate-400">tokens</div>
+              <div className="text-xs text-slate-400">{t('tokens.label')}</div>
             </div>
             <Button
               variant="outline"
@@ -303,7 +305,7 @@ export default function SimulatorPage() {
               onClick={clearContext}
               className="text-amber-500 border-amber-500 hover:bg-amber-500 hover:text-white"
             >
-              Clear Context
+              {t('navigation.clearContext')}
             </Button>
             <Button
               variant="outline"
@@ -311,7 +313,7 @@ export default function SimulatorPage() {
               onClick={reset}
               className="text-red-500 border-red-500 hover:bg-red-500 hover:text-white"
             >
-              Reset All
+              {t('navigation.resetAll')}
             </Button>
           </div>
         </div>

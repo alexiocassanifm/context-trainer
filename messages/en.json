@@ -4,14 +4,144 @@
     "languageSwitcher": {
       "en": "English",
       "it": "Italiano"
+    },
+    "navigation": {
+      "home": "Home",
+      "clearContext": "Clear Context",
+      "resetAll": "Reset All"
+    },
+    "buttons": {
+      "add": "Add",
+      "addAll": "Add All",
+      "apply": "Apply",
+      "remove": "Remove",
+      "reset": "Reset",
+      "back": "Back",
+      "complete": "Complete",
+      "completeAndNext": "Complete & Next"
+    },
+    "status": {
+      "optimal": "OPTIMAL",
+      "caution": "CAUTION",
+      "warning": "WARNING",
+      "critical": "CRITICAL",
+      "relevant": "Relevant",
+      "irrelevant": "Irrelevant",
+      "poisoned": "Poisoned",
+      "added": "Added",
+      "current": "Current",
+      "completed": "Completed",
+      "pending": "Pending"
+    },
+    "tokens": {
+      "label": "tokens",
+      "totalTokens": "Total Tokens"
     }
   },
-  "navigation": {
-    "home": "Home",
-    "clearContext": "Clear Context",
-    "resetAll": "Reset All"
+  "simulator": {
+    "panels": {
+      "documents": "Documents",
+      "documentsCount": "Documents ({count})",
+      "skills": "Skills",
+      "skillsCount": "Skills ({count})",
+      "tools": "Tools",
+      "toolsCount": "Tools ({count})",
+      "tactics": "Tactics",
+      "agents": "Agents",
+      "agentsCount": "Agents ({count})"
+    },
+    "metrics": {
+      "contextStatus": "Context Status",
+      "totalTokens": "Total Tokens",
+      "contextBreakdown": "Context Breakdown",
+      "skillsLoaded": "Skills Loaded",
+      "tier1Metadata": "Tier 1: Metadata",
+      "tier2Instructions": "Tier 2: Instructions",
+      "tier3Resources": "Tier 3: Resources Accessed",
+      "focusScore": "Focus Score",
+      "relevanceRatio": "Relevance Ratio",
+      "toolCount": "Tool Count",
+      "optimalRange": "optimal: {min}-{max}",
+      "activeWarnings": "Active Warnings"
+    },
+    "tactics": {
+      "title": "Optimization Tactics",
+      "description": "Apply these tactics to optimize context and improve performance:",
+      "ragFiltering": {
+        "title": "RAG Filtering",
+        "description": "Remove irrelevant documents and tools from context using relevance scoring"
+      },
+      "pruneTools": {
+        "title": "Prune Tools",
+        "description": "Keep only 15 most relevant tools to stay in optimal range"
+      },
+      "contextCompact": {
+        "title": "Context Compact",
+        "description": "Compress all documents by 70% to reduce token count while preserving key information"
+      },
+      "resetContext": {
+        "title": "Reset Context",
+        "description": "Clear everything and start fresh with an empty context"
+      }
+    },
+    "feedback": {
+      "itemsRemoved": "Removed {count} irrelevant items via RAG filtering",
+      "documentsCompacted": "Context compacted - reduced {count} documents by 70%",
+      "toolsPruned": "Pruned {removed} tools - keeping optimal 15",
+      "toolsAdded": "Added {count} tools to context",
+      "stepCompleted": "Step {step} completed!",
+      "scenarioCompleted": "Scenario completed!",
+      "contextCleared": "Context cleared",
+      "allReset": "Everything reset"
+    },
+    "query": {
+      "title": "Query",
+      "runButton": "Run Query",
+      "executing": "Executing Query...",
+      "runAgain": "Run Again",
+      "badges": {
+        "toolOverload": "Tool Overload",
+        "documentOverload": "Document Overload",
+        "poisonedContext": "Poisoned Context",
+        "expectedClean": "✅ Expected Clean Output",
+        "actualCorrupted": "⚠️ Actual Corrupted Response",
+        "corruptedResponse": "Corrupted Response",
+        "cleanResponse": "Clean Response"
+      },
+      "notices": {
+        "prefix": "⚠️ Notice:",
+        "toolOverload": "Having too many tools causes analysis paralysis - the AI becomes confused about which tools to use, leading to slower, scattered responses.",
+        "poisoning": "The poisoned document in your context caused the AI to generate incorrect information. This demonstrates how corrupted data propagates through reasoning."
+      }
+    }
   },
-  "test": {
-    "welcome": "Welcome to Context Trainer"
+  "homepage": {
+    "title": "Context Management Trainer",
+    "subtitle": "Master AI context concepts through interactive simulations",
+    "keyConcepts": {
+      "title": "Key Concepts",
+      "contextBasics": {
+        "title": "Context Basics",
+        "description": "Token limits, types, and visualization"
+      },
+      "failureModes": {
+        "title": "Failure Modes",
+        "description": "Poisoning, distraction, confusion, clash"
+      },
+      "solutionTactics": {
+        "title": "Solution Tactics",
+        "description": "RAG, pruning, isolation, summarization"
+      },
+      "masterSkills": {
+        "title": "Master Skills",
+        "description": "Apply all techniques in complex scenarios"
+      }
+    },
+    "freePlay": {
+      "title": "Ready to Experiment?",
+      "description": "Jump into free play mode to experiment with context management techniques in a sandbox environment.",
+      "button": "Enter Free Play Mode"
+    },
+    "footer": "Built for training non-technical professionals in AI context management"
   }
 }

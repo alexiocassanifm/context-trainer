@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PlayCircle, Loader2, AlertTriangle, CheckCircle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +17,7 @@ interface QuerySimulatorProps {
 }
 
 export function QuerySimulator({ config, contextItems, onQueryExecuted }: QuerySimulatorProps) {
+  const t = useTranslations('simulator.query');
   const [isRunning, setIsRunning] = useState(false);
   const [hasRun, setHasRun] = useState(false);
   const [showClean, setShowClean] = useState(false);
@@ -101,14 +103,14 @@ export function QuerySimulator({ config, contextItems, onQueryExecuted }: QueryS
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="text-blue-400 border-blue-400">
-              Query
+              {t('title')}
             </Badge>
             {hasPoisonedContent && (
               <Badge variant="destructive" className="text-xs">
                 <AlertTriangle className="w-3 h-3 mr-1" />
-                {config.failureMode === 'tool-overload' && 'Tool Overload'}
-                {config.failureMode === 'document-overload' && 'Document Overload'}
-                {(!config.failureMode || config.failureMode === 'poisoning') && 'Poisoned Context'}
+                {config.failureMode === 'tool-overload' && t('badges.toolOverload')}
+                {config.failureMode === 'document-overload' && t('badges.documentOverload')}
+                {(!config.failureMode || config.failureMode === 'poisoning') && t('badges.poisonedContext')}
               </Badge>
             )}
           </div>
@@ -128,12 +130,12 @@ export function QuerySimulator({ config, contextItems, onQueryExecuted }: QueryS
             {isRunning ? (
               <>
                 <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                Executing Query...
+                {t('executing')}
               </>
             ) : (
               <>
                 <PlayCircle className="w-5 h-5 mr-2" />
-                Run Query
+                {t('runButton')}
               </>
             )}
           </Button>
@@ -148,69 +150,73 @@ export function QuerySimulator({ config, contextItems, onQueryExecuted }: QueryS
               exit={{ opacity: 0, y: -10 }}
               className="space-y-3"
             >
-              <div className="flex items-center justify-between">
-                <Badge
-                  variant="outline"
-                  className={displayedIsPoisoned ? 'text-red-400 border-red-400' : 'text-green-400 border-green-400'}
-                >
-                  {displayedIsPoisoned ? 'Corrupted Response' : 'Clean Response'}
-                </Badge>
-                {config.showComparison && displayedIsPoisoned && (
-                  <Button
-                    onClick={() => setShowClean(!showClean)}
-                    size="sm"
+              {/* When context is corrupted, always show both responses for educational clarity */}
+              {displayedIsPoisoned ? (
+                <>
+                  {/* Expected Clean Output FIRST */}
+                  <div>
+                    <Badge variant="outline" className="text-green-400 border-green-400 mb-2">
+                      {t('badges.expectedClean')}
+                    </Badge>
+                    <div className="bg-slate-800 p-4 rounded-lg border-2 border-green-500">
+                      <div className="flex items-start gap-2">
+                        <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
+                        <p className="text-slate-200 text-sm leading-relaxed">
+                          {config.expectedOutput}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Corrupted Output SECOND */}
+                  <div>
+                    <Badge variant="outline" className="text-red-400 border-red-400 mb-2">
+                      {t('badges.actualCorrupted')}
+                    </Badge>
+                    <div className="bg-slate-800 p-4 rounded-lg border-2 border-red-500">
+                      <div className="flex items-start gap-2">
+                        <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+                        <p className="text-slate-200 text-sm leading-relaxed">
+                          {config.corruptedOutput}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                /* Single response when no comparison needed */
+                <>
+                  <Badge
                     variant="outline"
-                    className="text-xs"
+                    className={displayedIsPoisoned ? 'text-red-400 border-red-400' : 'text-green-400 border-green-400'}
                   >
-                    {showClean ? 'Hide' : 'Show'} Clean Output
-                  </Button>
-                )}
-              </div>
-
-              {/* Response (frozen at execution time) */}
-              <div className={`bg-slate-800 p-4 rounded-lg border-2 ${
-                displayedIsPoisoned ? 'border-red-500' : 'border-green-500'
-              }`}>
-                <div className="flex items-start gap-2">
-                  {displayedIsPoisoned ? (
-                    <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
-                  ) : (
-                    <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
-                  )}
-                  <p className="text-slate-200 text-sm leading-relaxed">
-                    {displayedIsPoisoned ? config.corruptedOutput : config.expectedOutput}
-                  </p>
-                </div>
-              </div>
-
-              {/* Clean Output Comparison */}
-              {config.showComparison && displayedIsPoisoned && showClean && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="bg-slate-800 p-4 rounded-lg border-2 border-green-500"
-                >
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
-                    <div className="flex-1">
-                      <p className="text-green-400 font-semibold text-xs mb-2">Expected Clean Output:</p>
+                    {displayedIsPoisoned ? t('badges.corruptedResponse') : t('badges.cleanResponse')}
+                  </Badge>
+                  <div className={`bg-slate-800 p-4 rounded-lg border-2 ${
+                    displayedIsPoisoned ? 'border-red-500' : 'border-green-500'
+                  }`}>
+                    <div className="flex items-start gap-2">
+                      {displayedIsPoisoned ? (
+                        <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+                      ) : (
+                        <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
+                      )}
                       <p className="text-slate-200 text-sm leading-relaxed">
-                        {config.expectedOutput}
+                        {displayedIsPoisoned ? config.corruptedOutput : config.expectedOutput}
                       </p>
                     </div>
                   </div>
-                </motion.div>
+                </>
               )}
 
               {/* Educational Note */}
               {displayedIsPoisoned && (
                 <div className="bg-amber-900/20 border border-amber-700 rounded-lg p-3">
                   <p className="text-amber-200 text-xs">
-                    <strong>⚠️ Notice:</strong> {
+                    <strong>{t('notices.prefix')}</strong> {
                       config.failureMode === 'tool-overload'
-                        ? 'Having too many tools causes analysis paralysis - the AI becomes confused about which tools to use, leading to slower, scattered responses.'
-                        : 'The poisoned document in your context caused the AI to generate incorrect information. This demonstrates how corrupted data propagates through reasoning.'
+                        ? t('notices.toolOverload')
+                        : t('notices.poisoning')
                     }
                   </p>
                 </div>
@@ -227,7 +233,7 @@ export function QuerySimulator({ config, contextItems, onQueryExecuted }: QueryS
                 size="sm"
                 className="w-full"
               >
-                Run Again
+                {t('runAgain')}
               </Button>
             </motion.div>
           )}
