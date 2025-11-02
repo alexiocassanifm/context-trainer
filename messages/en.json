@@ -1,0 +1,17 @@
+{
+  "common": {
+    "appTitle": "Context Management Trainer",
+    "languageSwitcher": {
+      "en": "English",
+      "it": "Italiano"
+    }
+  },
+  "navigation": {
+    "home": "Home",
+    "clearContext": "Clear Context",
+    "resetAll": "Reset All"
+  },
+  "test": {
+    "welcome": "Welcome to Context Trainer"
+  }
+}
