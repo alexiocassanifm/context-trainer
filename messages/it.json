@@ -48,7 +48,10 @@
       "toolsCount": "Tools ({count})",
       "tactics": "Tactics",
       "agents": "Agents",
-      "agentsCount": "Agents ({count})"
+      "agentsCount": "Agents ({count})",
+      "addDocuments": "Add Documents",
+      "addSkills": "Add Skills",
+      "addTools": "Add Tools"
     },
     "metrics": {
       "contextStatus": "Context Status",

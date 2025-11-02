@@ -39,6 +39,9 @@ type ActivePanel = 'documents' | 'skills' | 'tools' | 'tactics' | 'agents' | nul
 
 export default function SimulatorPage() {
   const t = useTranslations('common');
+  const tButtons = useTranslations('common.buttons');
+  const tPanels = useTranslations('simulator.panels');
+  const tStatus = useTranslations('common.status');
   const router = useRouter();
   const [activePanel, setActivePanel] = useState<ActivePanel>('documents');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' } | null>(null);
@@ -339,7 +342,7 @@ export default function SimulatorPage() {
                     className="flex items-center gap-2"
                   >
                     <FileText className="w-4 h-4" />
-                    Documents ({documentCount})
+                    {tPanels('documentsCount', { count: documentCount })}
                   </Button>
                   <Button
                     variant={activePanel === 'skills' ? 'default' : 'ghost'}
@@ -347,7 +350,7 @@ export default function SimulatorPage() {
                     className="flex items-center gap-2"
                   >
                     <Zap className="w-4 h-4" />
-                    Skills ({skillCount})
+                    {tPanels('skillsCount', { count: skillCount })}
                   </Button>
                   <Button
                     variant={activePanel === 'tools' ? 'default' : 'ghost'}
@@ -355,7 +358,7 @@ export default function SimulatorPage() {
                     className="flex items-center gap-2"
                   >
                     <Wrench className="w-4 h-4" />
-                    Tools ({toolCount})
+                    {tPanels('toolsCount', { count: toolCount })}
                   </Button>
                   <Button
                     variant={activePanel === 'tactics' ? 'default' : 'ghost'}
@@ -363,7 +366,7 @@ export default function SimulatorPage() {
                     className="flex items-center gap-2"
                   >
                     <Lightbulb className="w-4 h-4" />
-                    Tactics
+                    {tPanels('tactics')}
                   </Button>
                   <Button
                     variant={activePanel === 'agents' ? 'default' : 'ghost'}
@@ -371,7 +374,7 @@ export default function SimulatorPage() {
                     className="flex items-center gap-2"
                   >
                     <Wrench className="w-4 h-4" />
-                    Agents ({agentCount})
+                    {tPanels('agentsCount', { count: agentCount })}
                   </Button>
                 </div>
                 <AnimatePresence mode="wait">
@@ -384,7 +387,7 @@ export default function SimulatorPage() {
                     >
                       <Card className="bg-slate-800 border-slate-700">
                         <CardHeader>
-                          <CardTitle className="text-white">Add Documents</CardTitle>
+                          <CardTitle className="text-white">{tPanels('addDocuments')}</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
                           <div className="grid gap-3">
@@ -416,18 +419,18 @@ export default function SimulatorPage() {
                                           variant={template.relevant ? 'default' : 'secondary'}
                                           className="text-xs"
                                         >
-                                          {template.relevant ? 'Relevant' : 'Irrelevant'}
+                                          {template.relevant ? tStatus('relevant') : tStatus('irrelevant')}
                                         </Badge>
                                         {template.poisoned && (
                                           <Badge variant="destructive" className="text-xs">
                                             <AlertTriangle className="w-3 h-3 mr-1" />
-                                            Poisoned
+                                            {tStatus('poisoned')}
                                           </Badge>
                                         )}
                                         {isAdded && (
                                           <Badge variant="outline" className="text-xs text-green-400 border-green-400">
                                             <CheckCircle className="w-3 h-3 mr-1" />
-                                            Added
+                                            {tStatus('added')}
                                           </Badge>
                                         )}
                                       </div>
@@ -466,7 +469,7 @@ export default function SimulatorPage() {
                         <CardHeader>
                           <CardTitle className="text-white flex items-center gap-2">
                             <Zap className="w-5 h-5 text-cyan-400" />
-                            Add Skills
+                            {tPanels('addSkills')}
                           </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
@@ -505,7 +508,7 @@ export default function SimulatorPage() {
                                         {isAdded && (
                                           <Badge variant="outline" className="text-xs text-green-400 border-green-400">
                                             <CheckCircle className="w-3 h-3 mr-1" />
-                                            Added
+                                            {tStatus('added')}
                                           </Badge>
                                         )}
                                       </div>
@@ -543,7 +546,7 @@ export default function SimulatorPage() {
                       <Card className="bg-slate-800 border-slate-700">
                         <CardHeader>
                           <div className="flex items-center justify-between">
-                            <CardTitle className="text-white">Add Tools</CardTitle>
+                            <CardTitle className="text-white">{tPanels('addTools')}</CardTitle>
                             <Button
                               onClick={handleAddAllTools}
                               size="sm"
@@ -551,7 +554,7 @@ export default function SimulatorPage() {
                               disabled={TOOL_LIBRARY.every((tool) => contextItems.some((item) => item.id === tool.id))}
                             >
                               <Plus className="w-4 h-4 mr-2" />
-                              Add All Tools ({TOOL_LIBRARY.length})
+                              {tButtons('addAll')} {tPanels('tools')} ({TOOL_LIBRARY.length})
                             </Button>
                           </div>
                         </CardHeader>
@@ -583,7 +586,7 @@ export default function SimulatorPage() {
                                         {isAdded && (
                                           <Badge variant="outline" className="text-xs text-green-400 border-green-400">
                                             <CheckCircle className="w-3 h-3 mr-1" />
-                                            Added
+                                            {tStatus('added')}
                                           </Badge>
                                         )}
                                       </div>
