@@ -42,6 +42,7 @@ export default function SimulatorPage() {
   const tButtons = useTranslations('common.buttons');
   const tPanels = useTranslations('simulator.panels');
   const tStatus = useTranslations('common.status');
+  const tFeedback = useTranslations('simulator.feedback');
   const router = useRouter();
   const [activePanel, setActivePanel] = useState<ActivePanel>('documents');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' } | null>(null);
@@ -95,7 +96,7 @@ export default function SimulatorPage() {
             template.description
           );
           addContextItem(skill);
-          showToast(`⚡ Skill added: ${template.name}`, 'success');
+          showToast(tFeedback('skillAdded', { name: template.name }), 'success');
           return;
         }
       }
@@ -142,7 +143,7 @@ export default function SimulatorPage() {
         addedCount++;
       }
     });
-    showToast(`Added ${addedCount} tools to context`, 'success');
+    showToast(tFeedback('toolsAdded', { count: addedCount }), 'success');
   };
 
   // Toast auto-hide
@@ -180,7 +181,7 @@ export default function SimulatorPage() {
     const count = irrelevantItems.length;
     if (count > 0) {
       irrelevantItems.forEach(item => removeContextItem(item.id));
-      showToast(`Removed ${count} irrelevant items via RAG filtering`);
+      showToast(tFeedback('itemsRemoved', { count }));
     }
   };
 
@@ -209,7 +210,7 @@ export default function SimulatorPage() {
         if (!documentsToCompact.find(d => d.id === item.id)) return sum + item.tokens;
         return sum;
       }, 0);
-      showToast(`Context compacted - reduced ${documentsToCompact.length} documents by 70%`);
+      showToast(tFeedback('documentsCompacted', { count: documentsToCompact.length }));
     }
   };
 
@@ -219,14 +220,14 @@ export default function SimulatorPage() {
     const removed = toolItems.length - 15;
     if (toolItems.length > 15) {
       toolItems.slice(15).forEach(tool => removeContextItem(tool.id));
-      showToast(`Pruned ${removed} tools - keeping optimal 15`);
+      showToast(tFeedback('toolsPruned', { removed }));
     }
   };
 
   const handleContextReset = () => {
     if (confirm('This will clear all context. Continue?')) {
       clearContext();
-      showToast('Context reset - starting fresh');
+      showToast(tFeedback('contextReset'));
     }
   };
 
@@ -848,7 +849,7 @@ export default function SimulatorPage() {
                   contextItems={contextItems}
                   onQueryExecuted={(query) => {
                     addSimulatedQuery(query);
-                    showToast('Query executed', 'info');
+                    showToast(tFeedback('queryExecuted'), 'info');
                   }}
                 />
               </div>
@@ -877,17 +878,17 @@ export default function SimulatorPage() {
               <Button
                 onClick={() => {
                   completeStep(currentScenarioStep.id);
-                  showToast(`✓ Step ${currentStep + 1} completed!`, 'success');
+                  showToast(tFeedback('stepCompleted', { step: currentStep + 1 }), 'success');
                   if (currentStep < activeScenario.steps.length - 1) {
                     setTimeout(() => nextStep(), 500);
                   } else {
-                    showToast('🎉 Scenario completed!', 'success');
+                    showToast(tFeedback('scenarioCompleted'), 'success');
                   }
                 }}
                 className="flex-1 bg-green-600 hover:bg-green-700"
                 size="lg"
               >
-                {currentStep < activeScenario.steps.length - 1 ? 'Complete & Next' : 'Complete'}
+                {currentStep < activeScenario.steps.length - 1 ? tButtons('completeAndNext') : tButtons('complete')}
               </Button>
               {currentStep > 0 && (
                 <Button
@@ -896,7 +897,7 @@ export default function SimulatorPage() {
                   size="lg"
                   className="border-blue-400 text-blue-400 hover:bg-blue-900"
                 >
-                  Back
+                  {tButtons('back')}
                 </Button>
               )}
             </div>

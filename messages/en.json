@@ -92,9 +92,12 @@
       "documentsCompacted": "Context compacted - reduced {count} documents by 70%",
       "toolsPruned": "Pruned {removed} tools - keeping optimal 15",
       "toolsAdded": "Added {count} tools to context",
-      "stepCompleted": "Step {step} completed!",
-      "scenarioCompleted": "Scenario completed!",
+      "skillAdded": "⚡ Skill added: {name}",
+      "queryExecuted": "Query executed",
+      "stepCompleted": "✓ Step {step} completed!",
+      "scenarioCompleted": "🎉 Scenario completed!",
       "contextCleared": "Context cleared",
+      "contextReset": "Context reset - starting fresh",
       "allReset": "Everything reset"
     },
     "query": {
