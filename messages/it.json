@@ -123,7 +123,7 @@
   },
   "homepage": {
     "title": "Context Management Trainer",
-    "subtitle": "Master AI context concepts through interactive simulations",
+    "subtitle": "Master AI context concepts through interactive simulations. Learn how to optimize context for better AI performance.",
     "keyConcepts": {
       "title": "Key Concepts",
       "contextBasics": {
@@ -143,11 +143,111 @@
         "description": "Apply all techniques in complex scenarios"
       }
     },
+    "scenarios": {
+      "title": "Training Scenarios",
+      "min": "min",
+      "steps": "steps",
+      "learningObjectives": "Learning Objectives:",
+      "startScenario": "Start Scenario",
+      "difficulty": {
+        "beginner": "beginner",
+        "intermediate": "intermediate",
+        "advanced": "advanced"
+      }
+    },
     "freePlay": {
       "title": "Ready to Experiment?",
-      "description": "Jump into free play mode to experiment with context management techniques in a sandbox environment.",
+      "description": "Jump into free play mode to experiment with context management techniques without guided scenarios.",
       "button": "Enter Free Play Mode"
     },
-    "footer": "Built for training non-technical professionals in AI context management"
+    "footer": {
+      "built": "Built for training non-technical professionals in AI context management",
+      "shortcuts": "Use arrow keys or mouse to navigate. Press ? for keyboard shortcuts."
+    }
+  },
+  "helpModal": {
+    "title": "Help & Guide",
+    "currentScenario": {
+      "title": "Current Scenario: {title}",
+      "difficulty": "Difficulty:",
+      "estimatedTime": "Estimated Time:",
+      "minutes": "minutes",
+      "learningObjectives": "Learning Objectives:"
+    },
+    "interfaceGuide": {
+      "title": "Interface Guide",
+      "documentsPanel": {
+        "title": "Documents Panel:",
+        "description": "Add documents to context. Each document has a token size. Watch the counter grow!"
+      },
+      "toolsPanel": {
+        "title": "Tools Panel:",
+        "description": "Add tools to your agent. Too many tools can cause confusion!"
+      },
+      "tacticsPanel": {
+        "title": "Tactics Panel:",
+        "description": "Apply optimization tactics like RAG filtering, context compact, and tool pruning to improve performance."
+      }
+    },
+    "howToUse": {
+      "title": "How to Use This Simulator",
+      "step1": {
+        "label": "Follow the steps",
+        "description": "shown in the right panel"
+      },
+      "step2": {
+        "label": "Add items",
+        "description": "using the + buttons in each panel"
+      },
+      "step3": {
+        "label": "Watch metrics",
+        "description": "update in real-time (token count, focus score)"
+      },
+      "step4": {
+        "label": "Apply tactics",
+        "description": "when performance degrades"
+      },
+      "step5": {
+        "label": "Complete steps",
+        "description": "by clicking \"Complete & Next\""
+      },
+      "step6": {
+        "label": "Learn from warnings",
+        "description": "that appear as context grows"
+      }
+    },
+    "keyConcepts": {
+      "title": "Key Concepts",
+      "tokens": {
+        "title": "Tokens",
+        "description": "Units of text that consume AI \"working memory\". More tokens = more processing load."
+      },
+      "focusScore": {
+        "title": "Focus Score",
+        "description": "Measure of how well the AI can focus. Drops when context is too large or cluttered."
+      },
+      "relevanceRatio": {
+        "title": "Relevance Ratio",
+        "description": "Percentage of relevant content in context. Higher is better!"
+      },
+      "degradationThreshold": {
+        "title": "Degradation Threshold",
+        "description": "Context quality starts dropping after 32k tokens. Critical warning at 180k+."
+      }
+    },
+    "keyboardShortcuts": {
+      "title": "Keyboard Shortcuts",
+      "showHelp": "Show help",
+      "closeModal": "Close modal"
+    },
+    "proTips": {
+      "title": "Pro Tips",
+      "tip1": "Start small - add a few items and watch what happens",
+      "tip2": "Pay attention to warnings - they teach important concepts",
+      "tip3": "Experiment with tactics - see the before/after impact",
+      "tip4": "Don't rush - take time to understand each step",
+      "tip5": "It's a sandbox - you can't break anything!"
+    },
+    "closeButton": "Got it! Let's continue"
   }
 }

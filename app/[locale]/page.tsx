@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import {
   Lightbulb,
@@ -20,6 +21,7 @@ import { TRAINING_SCENARIOS } from '@/lib/scenario-data';
 import { useSimulatorStore } from '@/store/simulator-store';
 
 export default function HomePage() {
+  const t = useTranslations('homepage');
   const router = useRouter();
   const loadScenario = useSimulatorStore((state) => state.loadScenario);
 
@@ -71,11 +73,10 @@ export default function HomePage() {
           className="text-center mb-12"
         >
           <h1 className="text-5xl font-bold text-white mb-4">
-            Context Management Trainer
+            {t('title')}
           </h1>
           <p className="text-xl text-blue-200 max-w-3xl mx-auto">
-            Master AI context concepts through interactive simulations. Learn how to
-            optimize context for better AI performance.
+            {t('subtitle')}
           </p>
         </motion.div>
 
@@ -89,23 +90,19 @@ export default function HomePage() {
           {[
             {
               icon: <Lightbulb className="w-8 h-8" />,
-              title: 'Context Basics',
-              description: 'Token limits, types, and visualization',
+              key: 'contextBasics',
             },
             {
               icon: <Zap className="w-8 h-8" />,
-              title: 'Failure Modes',
-              description: 'Poisoning, distraction, confusion, clash',
+              key: 'failureModes',
             },
             {
               icon: <Users className="w-8 h-8" />,
-              title: 'Solution Tactics',
-              description: 'RAG, pruning, isolation, summarization',
+              key: 'solutionTactics',
             },
             {
               icon: <Trophy className="w-8 h-8" />,
-              title: 'Master Skills',
-              description: 'Apply all techniques in complex scenarios',
+              key: 'masterSkills',
             },
           ].map((concept, index) => (
             <Card key={index} className="bg-slate-800 border-slate-700 hover:border-blue-500 transition-colors">
@@ -114,9 +111,9 @@ export default function HomePage() {
                   {concept.icon}
                 </div>
                 <h3 className="text-lg font-semibold text-white mb-2">
-                  {concept.title}
+                  {t(`keyConcepts.${concept.key}.title`)}
                 </h3>
-                <p className="text-sm text-slate-300">{concept.description}</p>
+                <p className="text-sm text-slate-300">{t(`keyConcepts.${concept.key}.description`)}</p>
               </CardContent>
             </Card>
           ))}
@@ -129,7 +126,7 @@ export default function HomePage() {
           transition={{ delay: 0.2 }}
           className="mb-8"
         >
-          <h2 className="text-3xl font-bold text-white mb-6">Training Scenarios</h2>
+          <h2 className="text-3xl font-bold text-white mb-6">{t('scenarios.title')}</h2>
           <div className="grid lg:grid-cols-2 gap-6">
             {TRAINING_SCENARIOS.map((scenario, index) => (
               <motion.div
@@ -148,7 +145,7 @@ export default function HomePage() {
                         )} text-white flex items-center gap-1`}
                       >
                         {getDifficultyIcon(scenario.difficulty)}
-                        {scenario.difficulty}
+                        {t(`scenarios.difficulty.${scenario.difficulty}`)}
                       </Badge>
                     </div>
                     <CardDescription className="text-slate-300">
@@ -159,17 +156,17 @@ export default function HomePage() {
                     <div className="flex items-center gap-4 text-sm text-slate-400">
                       <div className="flex items-center gap-1">
                         <Clock className="w-4 h-4" />
-                        <span>{scenario.estimatedTime} min</span>
+                        <span>{scenario.estimatedTime} {t('scenarios.min')}</span>
                       </div>
                       <div className="flex items-center gap-1">
                         <Target className="w-4 h-4" />
-                        <span>{scenario.steps.length} steps</span>
+                        <span>{scenario.steps.length} {t('scenarios.steps')}</span>
                       </div>
                     </div>
 
                     <div className="space-y-2">
                       <span className="text-sm font-medium text-white">
-                        Learning Objectives:
+                        {t('scenarios.learningObjectives')}
                       </span>
                       <ul className="space-y-1">
                         {scenario.learningObjectives.slice(0, 3).map((obj, i) => (
@@ -186,7 +183,7 @@ export default function HomePage() {
                       className="w-full"
                       size="lg"
                     >
-                      Start Scenario
+                      {t('scenarios.startScenario')}
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
                   </CardContent>
@@ -206,11 +203,10 @@ export default function HomePage() {
           <Card className="bg-gradient-to-r from-blue-600 to-purple-600 border-none">
             <CardContent className="p-8">
               <h3 className="text-2xl font-bold text-white mb-4">
-                Ready to Experiment?
+                {t('freePlay.title')}
               </h3>
               <p className="text-blue-100 mb-6 max-w-2xl mx-auto">
-                Jump into free play mode to experiment with context management
-                techniques without guided scenarios.
+                {t('freePlay.description')}
               </p>
               <Button
                 onClick={handleFreePlay}
@@ -218,7 +214,7 @@ export default function HomePage() {
                 variant="secondary"
                 className="bg-white text-blue-600 hover:bg-blue-50"
               >
-                Enter Free Play Mode
+                {t('freePlay.button')}
                 <ArrowRight className="w-5 h-5 ml-2" />
               </Button>
             </CardContent>
@@ -233,10 +229,10 @@ export default function HomePage() {
           className="text-center mt-12 text-slate-400 text-sm"
         >
           <p>
-            Built for training non-technical professionals in AI context management
+            {t('footer.built')}
           </p>
           <p className="mt-2">
-            Use arrow keys or mouse to navigate. Press ? for keyboard shortcuts.
+            {t('footer.shortcuts')}
           </p>
         </motion.div>
       </div>

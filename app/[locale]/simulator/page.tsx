@@ -43,6 +43,7 @@ export default function SimulatorPage() {
   const tPanels = useTranslations('simulator.panels');
   const tStatus = useTranslations('common.status');
   const tFeedback = useTranslations('simulator.feedback');
+  const tHelp = useTranslations('helpModal');
   const router = useRouter();
   const [activePanel, setActivePanel] = useState<ActivePanel>('documents');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' } | null>(null);
@@ -1068,7 +1069,7 @@ export default function SimulatorPage() {
               <div className="sticky top-0 bg-slate-800 border-b border-slate-700 px-6 py-4 flex items-center justify-between">
                 <h2 className="text-2xl font-bold text-white flex items-center gap-2">
                   <HelpCircle className="w-6 h-6" />
-                  Help & Guide
+                  {tHelp('title')}
                 </h2>
                 <Button
                   variant="ghost"
@@ -1085,22 +1086,22 @@ export default function SimulatorPage() {
                 {activeScenario && (
                   <Card className="bg-blue-900 border-blue-700">
                     <CardHeader>
-                      <CardTitle className="text-white">Current Scenario: {activeScenario.title}</CardTitle>
+                      <CardTitle className="text-white">{tHelp('currentScenario.title', { title: activeScenario.title })}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
                       <p className="text-blue-100">{activeScenario.description}</p>
                       <div className="grid grid-cols-2 gap-3 text-sm">
                         <div>
-                          <span className="text-blue-300">Difficulty:</span>
+                          <span className="text-blue-300">{tHelp('currentScenario.difficulty')}</span>
                           <Badge className="ml-2 capitalize">{activeScenario.difficulty}</Badge>
                         </div>
                         <div>
-                          <span className="text-blue-300">Estimated Time:</span>
-                          <span className="text-white ml-2">{activeScenario.estimatedTime} minutes</span>
+                          <span className="text-blue-300">{tHelp('currentScenario.estimatedTime')}</span>
+                          <span className="text-white ml-2">{activeScenario.estimatedTime} {tHelp('currentScenario.minutes')}</span>
                         </div>
                       </div>
                       <div>
-                        <h4 className="text-blue-200 font-semibold mb-2">Learning Objectives:</h4>
+                        <h4 className="text-blue-200 font-semibold mb-2">{tHelp('currentScenario.learningObjectives')}</h4>
                         <ul className="list-disc list-inside space-y-1 text-blue-100">
                           {activeScenario.learningObjectives.map((obj, i) => (
                             <li key={i}>{obj}</li>
@@ -1113,27 +1114,24 @@ export default function SimulatorPage() {
 
                 {/* Interface Guide */}
                 <div>
-                  <h3 className="text-xl font-bold text-white mb-3">Interface Guide</h3>
+                  <h3 className="text-xl font-bold text-white mb-3">{tHelp('interfaceGuide.title')}</h3>
                   <div className="space-y-3 text-slate-300">
                     <div className="flex gap-3">
                       <FileText className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
                       <div>
-                        <strong className="text-white">Documents Panel:</strong> Add documents to context.
-                        Each document has a token size. Watch the counter grow!
+                        <strong className="text-white">{tHelp('interfaceGuide.documentsPanel.title')}</strong> {tHelp('interfaceGuide.documentsPanel.description')}
                       </div>
                     </div>
                     <div className="flex gap-3">
                       <Wrench className="w-5 h-5 text-yellow-500 flex-shrink-0 mt-0.5" />
                       <div>
-                        <strong className="text-white">Tools Panel:</strong> Add tools to your agent.
-                        Too many tools can cause confusion!
+                        <strong className="text-white">{tHelp('interfaceGuide.toolsPanel.title')}</strong> {tHelp('interfaceGuide.toolsPanel.description')}
                       </div>
                     </div>
                     <div className="flex gap-3">
                       <Lightbulb className="w-5 h-5 text-purple-500 flex-shrink-0 mt-0.5" />
                       <div>
-                        <strong className="text-white">Tactics Panel:</strong> Apply optimization tactics
-                        like RAG filtering, context compact, and tool pruning to improve performance.
+                        <strong className="text-white">{tHelp('interfaceGuide.tacticsPanel.title')}</strong> {tHelp('interfaceGuide.tacticsPanel.description')}
                       </div>
                     </div>
                   </div>
@@ -1141,54 +1139,50 @@ export default function SimulatorPage() {
 
                 {/* How to Use */}
                 <div>
-                  <h3 className="text-xl font-bold text-white mb-3">How to Use This Simulator</h3>
+                  <h3 className="text-xl font-bold text-white mb-3">{tHelp('howToUse.title')}</h3>
                   <ol className="list-decimal list-inside space-y-2 text-slate-300">
-                    <li><strong className="text-white">Follow the steps</strong> shown in the right panel</li>
-                    <li><strong className="text-white">Add items</strong> using the + buttons in each panel</li>
-                    <li><strong className="text-white">Watch metrics</strong> update in real-time (token count, focus score)</li>
-                    <li><strong className="text-white">Apply tactics</strong> when performance degrades</li>
-                    <li><strong className="text-white">Complete steps</strong> by clicking "Complete & Next"</li>
-                    <li><strong className="text-white">Learn from warnings</strong> that appear as context grows</li>
+                    <li><strong className="text-white">{tHelp('howToUse.step1.label')}</strong> {tHelp('howToUse.step1.description')}</li>
+                    <li><strong className="text-white">{tHelp('howToUse.step2.label')}</strong> {tHelp('howToUse.step2.description')}</li>
+                    <li><strong className="text-white">{tHelp('howToUse.step3.label')}</strong> {tHelp('howToUse.step3.description')}</li>
+                    <li><strong className="text-white">{tHelp('howToUse.step4.label')}</strong> {tHelp('howToUse.step4.description')}</li>
+                    <li><strong className="text-white">{tHelp('howToUse.step5.label')}</strong> {tHelp('howToUse.step5.description')}</li>
+                    <li><strong className="text-white">{tHelp('howToUse.step6.label')}</strong> {tHelp('howToUse.step6.description')}</li>
                   </ol>
                 </div>
 
                 {/* Key Concepts */}
                 <div>
-                  <h3 className="text-xl font-bold text-white mb-3">Key Concepts</h3>
+                  <h3 className="text-xl font-bold text-white mb-3">{tHelp('keyConcepts.title')}</h3>
                   <div className="grid gap-3">
                     <div className="p-3 bg-slate-700 rounded-lg">
-                      <h4 className="text-white font-semibold mb-1">Tokens</h4>
-                      <p className="text-slate-300 text-sm">Units of text that consume AI "working memory".
-                      More tokens = more processing load.</p>
+                      <h4 className="text-white font-semibold mb-1">{tHelp('keyConcepts.tokens.title')}</h4>
+                      <p className="text-slate-300 text-sm">{tHelp('keyConcepts.tokens.description')}</p>
                     </div>
                     <div className="p-3 bg-slate-700 rounded-lg">
-                      <h4 className="text-white font-semibold mb-1">Focus Score</h4>
-                      <p className="text-slate-300 text-sm">Measure of how well the AI can focus.
-                      Drops when context is too large or cluttered.</p>
+                      <h4 className="text-white font-semibold mb-1">{tHelp('keyConcepts.focusScore.title')}</h4>
+                      <p className="text-slate-300 text-sm">{tHelp('keyConcepts.focusScore.description')}</p>
                     </div>
                     <div className="p-3 bg-slate-700 rounded-lg">
-                      <h4 className="text-white font-semibold mb-1">Relevance Ratio</h4>
-                      <p className="text-slate-300 text-sm">Percentage of relevant content in context.
-                      Higher is better!</p>
+                      <h4 className="text-white font-semibold mb-1">{tHelp('keyConcepts.relevanceRatio.title')}</h4>
+                      <p className="text-slate-300 text-sm">{tHelp('keyConcepts.relevanceRatio.description')}</p>
                     </div>
                     <div className="p-3 bg-slate-700 rounded-lg">
-                      <h4 className="text-white font-semibold mb-1">Degradation Threshold</h4>
-                      <p className="text-slate-300 text-sm">Context quality starts dropping after 32k tokens.
-                      Critical warning at 180k+.</p>
+                      <h4 className="text-white font-semibold mb-1">{tHelp('keyConcepts.degradationThreshold.title')}</h4>
+                      <p className="text-slate-300 text-sm">{tHelp('keyConcepts.degradationThreshold.description')}</p>
                     </div>
                   </div>
                 </div>
 
                 {/* Keyboard Shortcuts */}
                 <div>
-                  <h3 className="text-xl font-bold text-white mb-3">Keyboard Shortcuts</h3>
+                  <h3 className="text-xl font-bold text-white mb-3">{tHelp('keyboardShortcuts.title')}</h3>
                   <div className="space-y-2 text-slate-300">
                     <div className="flex items-center justify-between p-2 bg-slate-700 rounded">
-                      <span>Show help</span>
+                      <span>{tHelp('keyboardShortcuts.showHelp')}</span>
                       <Badge variant="outline" className="font-mono">?</Badge>
                     </div>
                     <div className="flex items-center justify-between p-2 bg-slate-700 rounded">
-                      <span>Close modal</span>
+                      <span>{tHelp('keyboardShortcuts.closeModal')}</span>
                       <Badge variant="outline" className="font-mono">ESC</Badge>
                     </div>
                   </div>
@@ -1198,14 +1192,14 @@ export default function SimulatorPage() {
                 <div className="bg-green-900 border border-green-700 rounded-lg p-4">
                   <h4 className="text-green-100 font-semibold mb-2 flex items-center gap-2">
                     <Lightbulb className="w-5 h-5" />
-                    Pro Tips
+                    {tHelp('proTips.title')}
                   </h4>
                   <ul className="list-disc list-inside space-y-1 text-green-100 text-sm">
-                    <li>Start small - add a few items and watch what happens</li>
-                    <li>Pay attention to warnings - they teach important concepts</li>
-                    <li>Experiment with tactics - see the before/after impact</li>
-                    <li>Don't rush - take time to understand each step</li>
-                    <li>It's a sandbox - you can't break anything!</li>
+                    <li>{tHelp('proTips.tip1')}</li>
+                    <li>{tHelp('proTips.tip2')}</li>
+                    <li>{tHelp('proTips.tip3')}</li>
+                    <li>{tHelp('proTips.tip4')}</li>
+                    <li>{tHelp('proTips.tip5')}</li>
                   </ul>
                 </div>
               </div>
@@ -1215,7 +1209,7 @@ export default function SimulatorPage() {
                   onClick={() => setShowHelp(false)}
                   className="w-full bg-blue-600 hover:bg-blue-700"
                 >
-                  Got it! Let's continue
+                  {tHelp('closeButton')}
                 </Button>
               </div>
             </motion.div>
