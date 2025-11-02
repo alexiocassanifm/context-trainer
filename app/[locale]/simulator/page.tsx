@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -16,14 +16,13 @@ import {
   ChevronDown,
   Zap,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { useSimulatorStore } from '@/store/simulator-store';
 import { ContextVisualizer } from '@/components/context-visualizer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { DOCUMENT_TEMPLATES, TRAINING_SCENARIOS } from '@/lib/scenario-data';
-import { TOOL_LIBRARY } from '@/lib/tool-library';
+import { getLocalizedScenarioDataSync, getLocalizedToolLibrarySync } from '@/lib/localized-data';
 import { createDocument, createSkill } from '@/lib/simulator-engine';
 import { formatNumber, generateId } from '@/lib/utils';
 import { QuerySimulator } from '@/components/query-simulator';
@@ -44,12 +43,25 @@ export default function SimulatorPage() {
   const tStatus = useTranslations('common.status');
   const tFeedback = useTranslations('simulator.feedback');
   const tHelp = useTranslations('helpModal');
+  const tSimulator = useTranslations('simulator');
+  const locale = useLocale();
   const router = useRouter();
   const [activePanel, setActivePanel] = useState<ActivePanel>('documents');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' } | null>(null);
   const [showHelp, setShowHelp] = useState(false);
   const [progressExpanded, setProgressExpanded] = useState(false);
   const [showMetricsModal, setShowMetricsModal] = useState(false);
+
+  // Carica dati localizzati
+  const { DOCUMENT_TEMPLATES, TRAINING_SCENARIOS } = useMemo(
+    () => getLocalizedScenarioDataSync(locale),
+    [locale]
+  );
+
+  const TOOL_LIBRARY = useMemo(
+    () => getLocalizedToolLibrarySync(locale),
+    [locale]
+  );
 
   const {
     contextItems,
@@ -753,7 +765,7 @@ export default function SimulatorPage() {
             {contextItems.length > 0 && (
               <Card className="mt-6 bg-slate-800 border-slate-700">
                 <CardHeader>
-                  <CardTitle className="text-white">Current Context Items</CardTitle>
+                  <CardTitle className="text-white">{tSimulator('currentContextItems')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2">

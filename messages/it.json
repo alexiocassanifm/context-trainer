@@ -7,247 +7,293 @@
     },
     "navigation": {
       "home": "Home",
-      "clearContext": "Clear Context",
-      "resetAll": "Reset All"
+      "clearContext": "Pulisci Context",
+      "resetAll": "Reset Tutto"
     },
     "buttons": {
-      "add": "Add",
-      "addAll": "Add All",
-      "apply": "Apply",
-      "remove": "Remove",
+      "add": "Aggiungi",
+      "addAll": "Aggiungi Tutti",
+      "apply": "Applica",
+      "remove": "Rimuovi",
       "reset": "Reset",
-      "back": "Back",
-      "complete": "Complete",
-      "completeAndNext": "Complete & Next"
+      "back": "Indietro",
+      "complete": "Completa",
+      "completeAndNext": "Completa e Successivo"
     },
     "status": {
-      "optimal": "OPTIMAL",
-      "caution": "CAUTION",
-      "warning": "WARNING",
-      "critical": "CRITICAL",
-      "relevant": "Relevant",
-      "irrelevant": "Irrelevant",
+      "optimal": "OTTIMALE",
+      "caution": "ATTENZIONE",
+      "warning": "AVVISO",
+      "critical": "CRITICO",
+      "relevant": "Rilevante",
+      "irrelevant": "Irrilevante",
       "poisoned": "Poisoned",
-      "added": "Added",
-      "current": "Current",
-      "completed": "Completed",
-      "pending": "Pending"
+      "added": "Aggiunto",
+      "current": "Corrente",
+      "completed": "Completato",
+      "pending": "In Attesa"
     },
     "tokens": {
       "label": "tokens",
-      "totalTokens": "Total Tokens"
+      "totalTokens": "Totale Tokens"
     }
   },
   "simulator": {
     "panels": {
-      "documents": "Documents",
-      "documentsCount": "Documents ({count})",
+      "documents": "Documenti",
+      "documentsCount": "Documenti ({count})",
       "skills": "Skills",
       "skillsCount": "Skills ({count})",
       "tools": "Tools",
       "toolsCount": "Tools ({count})",
-      "tactics": "Tactics",
-      "agents": "Agents",
-      "agentsCount": "Agents ({count})",
-      "addDocuments": "Add Documents",
-      "addSkills": "Add Skills",
-      "addTools": "Add Tools"
+      "tactics": "Tattiche",
+      "agents": "Agenti",
+      "agentsCount": "Agenti ({count})",
+      "addDocuments": "Aggiungi Documenti",
+      "addSkills": "Aggiungi Skills",
+      "addTools": "Aggiungi Tools"
     },
     "metrics": {
-      "contextStatus": "Context Status",
-      "totalTokens": "Total Tokens",
-      "contextBreakdown": "Context Breakdown",
-      "skillsLoaded": "Skills Loaded",
-      "tier1Metadata": "Tier 1: Metadata",
-      "tier2Instructions": "Tier 2: Instructions",
-      "tier3Resources": "Tier 3: Resources Accessed",
-      "focusScore": "Focus Score",
-      "relevanceRatio": "Relevance Ratio",
-      "toolCount": "Tool Count",
-      "optimalRange": "optimal: {min}-{max}",
-      "activeWarnings": "Active Warnings"
+      "contextStatus": "Stato Context",
+      "totalTokens": "Totale Tokens",
+      "contextBreakdown": "Dettaglio Context",
+      "skillsLoaded": "Skills Caricate",
+      "tier1Metadata": "Livello 1: Metadata",
+      "tier2Instructions": "Livello 2: Istruzioni",
+      "tier3Resources": "Livello 3: Risorse Accedute",
+      "focusScore": "Punteggio Focus",
+      "relevanceRatio": "Rapporto Rilevanza",
+      "toolCount": "Numero Tools",
+      "optimalRange": "ottimale: {min}-{max}",
+      "activeWarnings": "Avvisi Attivi"
     },
     "tactics": {
-      "title": "Optimization Tactics",
-      "description": "Apply these tactics to optimize context and improve performance:",
+      "title": "Tattiche di Ottimizzazione",
+      "description": "Applica queste tattiche per ottimizzare il context e migliorare le prestazioni:",
       "ragFiltering": {
-        "title": "RAG Filtering",
-        "description": "Remove irrelevant documents and tools from context using relevance scoring"
+        "title": "Filtraggio RAG",
+        "description": "Rimuovi documenti e tools irrilevanti dal context usando il punteggio di rilevanza"
       },
       "pruneTools": {
-        "title": "Prune Tools",
-        "description": "Keep only 15 most relevant tools to stay in optimal range"
+        "title": "Riduci Tools",
+        "description": "Mantieni solo i 15 tools più rilevanti per restare nel range ottimale"
       },
       "contextCompact": {
-        "title": "Context Compact",
-        "description": "Compress all documents by 70% to reduce token count while preserving key information"
+        "title": "Context Compatto",
+        "description": "Comprimi tutti i documenti del 70% per ridurre il conteggio tokens preservando le informazioni chiave"
       },
       "resetContext": {
         "title": "Reset Context",
-        "description": "Clear everything and start fresh with an empty context"
+        "description": "Cancella tutto e ricomincia da zero con un context vuoto"
       }
     },
     "feedback": {
-      "itemsRemoved": "Removed {count} irrelevant items via RAG filtering",
-      "documentsCompacted": "Context compacted - reduced {count} documents by 70%",
-      "toolsPruned": "Pruned {removed} tools - keeping optimal 15",
-      "toolsAdded": "Added {count} tools to context",
-      "skillAdded": "⚡ Skill added: {name}",
-      "queryExecuted": "Query executed",
-      "stepCompleted": "✓ Step {step} completed!",
-      "scenarioCompleted": "🎉 Scenario completed!",
-      "contextCleared": "Context cleared",
-      "contextReset": "Context reset - starting fresh",
-      "allReset": "Everything reset"
+      "itemsRemoved": "Rimossi {count} elementi irrilevanti tramite filtraggio RAG",
+      "documentsCompacted": "Context compattato - ridotti {count} documenti del 70%",
+      "toolsPruned": "Rimossi {removed} tools - mantenuti 15 ottimali",
+      "toolsAdded": "Aggiunti {count} tools al context",
+      "skillAdded": "⚡ Skill aggiunta: {name}",
+      "queryExecuted": "Query eseguita",
+      "stepCompleted": "✓ Passo {step} completato!",
+      "scenarioCompleted": "🎉 Scenario completato!",
+      "contextCleared": "Context pulito",
+      "contextReset": "Context resettato - ripartendo da zero",
+      "allReset": "Tutto resettato"
     },
     "query": {
       "title": "Query",
-      "runButton": "Run Query",
-      "executing": "Executing Query...",
-      "runAgain": "Run Again",
+      "runButton": "Esegui Query",
+      "executing": "Esecuzione Query...",
+      "runAgain": "Esegui di Nuovo",
       "badges": {
-        "toolOverload": "Tool Overload",
-        "documentOverload": "Document Overload",
-        "poisonedContext": "Poisoned Context",
-        "expectedClean": "✅ Expected Clean Output",
-        "actualCorrupted": "⚠️ Actual Corrupted Response",
-        "corruptedResponse": "Corrupted Response",
-        "cleanResponse": "Clean Response"
+        "toolOverload": "Sovraccarico Tools",
+        "documentOverload": "Sovraccarico Documenti",
+        "poisonedContext": "Context Poisoned",
+        "expectedClean": "✅ Output Pulito Atteso",
+        "actualCorrupted": "⚠️ Risposta Corrotta Effettiva",
+        "corruptedResponse": "Risposta Corrotta",
+        "cleanResponse": "Risposta Pulita"
       },
       "notices": {
-        "prefix": "⚠️ Notice:",
-        "toolOverload": "Having too many tools causes analysis paralysis - the AI becomes confused about which tools to use, leading to slower, scattered responses.",
-        "poisoning": "The poisoned document in your context caused the AI to generate incorrect information. This demonstrates how corrupted data propagates through reasoning."
+        "prefix": "⚠️ Nota:",
+        "toolOverload": "Avere troppi tools causa paralisi dell'analisi - l'AI diventa confusa su quali tools usare, portando a risposte più lente e frammentate.",
+        "poisoning": "Il documento poisoned nel tuo context ha causato all'AI di generare informazioni errate. Questo dimostra come i dati corrotti si propagano attraverso il ragionamento."
       }
+    },
+    "errorChain": {
+      "title": "Catena di Propagazione Errori",
+      "cleanTitle": "Catena di Ragionamento Pulita ✓",
+      "description": "Osserva come un singolo documento poisoned corrompe ogni risposta successiva. Ogni query si basa su informazioni precedentemente errate, creando un fallimento a cascata.",
+      "cleanDescription": "Con documenti corretti, ogni risposta si basa su informazioni accurate. Nessuna propagazione di errori!",
+      "buttons": {
+        "play": "Play",
+        "playing": "In Esecuzione...",
+        "replay": "Replay",
+        "showAll": "Mostra Tutti",
+        "reset": "Reset"
+      },
+      "labels": {
+        "correct": "Corretto",
+        "poisoned": "Poisoned",
+        "query": "Query",
+        "response": "Risposta",
+        "document": "documento"
+      },
+      "summary": {
+        "title": "Riepilogo Propagazione",
+        "cleanTitle": "Riepilogo Catena Pulita",
+        "totalNodes": "Nodi Totali:",
+        "poisonedNodes": "Nodi Poisoned:",
+        "corruptionRate": "Tasso di Corruzione:",
+        "accuracyRate": "Tasso di Accuratezza:",
+        "lesson": "Lezione Chiave:",
+        "cleanLesson": "Con un context pulito, le catene di ragionamento rimangono accurate. Ogni query si basa su informazioni corrette. Confronta questo con la versione poisoned (usa \"Indietro\" per aggiungere un documento poisoned)!",
+        "poisonedLesson": "Una volta che il context è poisoned, ogni successivo passo di ragionamento eredita l'errore. L'unica soluzione è resettare il context e ricominciare con informazioni corrette."
+      },
+      "contextLabel": {
+        "clean": "Context Pulito:",
+        "poisoned": "Context Poisoned:"
+      }
+    },
+    "currentContextItems": "Elementi Context Correnti",
+    "warnings": {
+      "poisonedContent": "Rilevato CONTENUTO POISONED in {count} elemento/i. Tutto il ragionamento successivo potrebbe essere corrotto.",
+      "critical": "CRITICO: Dimensione context supera 180k tokens. Aspettati un grave degrado.",
+      "warning": "AVVISO: Context si avvicina a 150k tokens. Le prestazioni potrebbero degradare.",
+      "degradation": "Dimensione context sopra 75k tokens. Considera riepilogo o riduzione.",
+      "tooManyTools": "Troppi tools caricati ({count}). Range ottimale è {min}-{max}. Rischio paralisi dell'analisi!",
+      "lowRelevance": "Oltre il 50% del context è irrilevante. Considera di rimuovere elementi non necessari.",
+      "mediumRelevance": "Rapporto rilevanza sotto il 70%. Il context contiene informazioni distraenti.",
+      "manyDocuments": "Molti documenti caricati. Rischio di informazioni contrastanti in aumento."
     }
   },
   "homepage": {
     "title": "Context Management Trainer",
-    "subtitle": "Master AI context concepts through interactive simulations. Learn how to optimize context for better AI performance.",
+    "subtitle": "Padroneggia i concetti di context AI attraverso simulazioni interattive. Impara come ottimizzare il context per migliori prestazioni AI.",
     "keyConcepts": {
-      "title": "Key Concepts",
+      "title": "Concetti Chiave",
       "contextBasics": {
-        "title": "Context Basics",
-        "description": "Token limits, types, and visualization"
+        "title": "Basi del Context",
+        "description": "Limiti tokens, tipi e visualizzazione"
       },
       "failureModes": {
-        "title": "Failure Modes",
-        "description": "Poisoning, distraction, confusion, clash"
+        "title": "Modalità di Fallimento",
+        "description": "Poisoning, distrazione, confusione, conflitto"
       },
       "solutionTactics": {
-        "title": "Solution Tactics",
-        "description": "RAG, pruning, isolation, summarization"
+        "title": "Tattiche di Soluzione",
+        "description": "RAG, riduzione, isolamento, riassunto"
       },
       "masterSkills": {
-        "title": "Master Skills",
-        "description": "Apply all techniques in complex scenarios"
+        "title": "Padronanza Skills",
+        "description": "Applica tutte le tecniche in scenari complessi"
       }
     },
     "scenarios": {
-      "title": "Training Scenarios",
+      "title": "Scenari di Training",
       "min": "min",
-      "steps": "steps",
-      "learningObjectives": "Learning Objectives:",
-      "startScenario": "Start Scenario",
+      "steps": "passi",
+      "learningObjectives": "Obiettivi di Apprendimento:",
+      "startScenario": "Inizia Scenario",
       "difficulty": {
-        "beginner": "beginner",
-        "intermediate": "intermediate",
-        "advanced": "advanced"
+        "beginner": "principiante",
+        "intermediate": "intermedio",
+        "advanced": "avanzato"
       }
     },
     "freePlay": {
-      "title": "Ready to Experiment?",
-      "description": "Jump into free play mode to experiment with context management techniques without guided scenarios.",
-      "button": "Enter Free Play Mode"
+      "title": "Pronto a Sperimentare?",
+      "description": "Entra in modalità libera per sperimentare con tecniche di gestione del context senza scenari guidati.",
+      "button": "Entra in Modalità Libera"
     },
     "footer": {
-      "built": "Built for training non-technical professionals in AI context management",
-      "shortcuts": "Use arrow keys or mouse to navigate. Press ? for keyboard shortcuts."
+      "built": "Creato per formare professionisti non tecnici nella gestione del context AI",
+      "shortcuts": "Usa frecce o mouse per navigare. Premi ? per le scorciatoie da tastiera."
     }
   },
   "helpModal": {
-    "title": "Help & Guide",
+    "title": "Aiuto e Guida",
     "currentScenario": {
-      "title": "Current Scenario: {title}",
-      "difficulty": "Difficulty:",
-      "estimatedTime": "Estimated Time:",
-      "minutes": "minutes",
-      "learningObjectives": "Learning Objectives:"
+      "title": "Scenario Corrente: {title}",
+      "difficulty": "Difficoltà:",
+      "estimatedTime": "Tempo Stimato:",
+      "minutes": "minuti",
+      "learningObjectives": "Obiettivi di Apprendimento:"
     },
     "interfaceGuide": {
-      "title": "Interface Guide",
+      "title": "Guida all'Interfaccia",
       "documentsPanel": {
-        "title": "Documents Panel:",
-        "description": "Add documents to context. Each document has a token size. Watch the counter grow!"
+        "title": "Pannello Documenti:",
+        "description": "Aggiungi documenti al context. Ogni documento ha una dimensione in tokens. Osserva il contatore crescere!"
       },
       "toolsPanel": {
-        "title": "Tools Panel:",
-        "description": "Add tools to your agent. Too many tools can cause confusion!"
+        "title": "Pannello Tools:",
+        "description": "Aggiungi tools al tuo agente. Troppi tools possono causare confusione!"
       },
       "tacticsPanel": {
-        "title": "Tactics Panel:",
-        "description": "Apply optimization tactics like RAG filtering, context compact, and tool pruning to improve performance."
+        "title": "Pannello Tattiche:",
+        "description": "Applica tattiche di ottimizzazione come filtraggio RAG, context compatto e riduzione tools per migliorare le prestazioni."
       }
     },
     "howToUse": {
-      "title": "How to Use This Simulator",
+      "title": "Come Usare Questo Simulatore",
       "step1": {
-        "label": "Follow the steps",
-        "description": "shown in the right panel"
+        "label": "Segui i passi",
+        "description": "mostrati nel pannello di destra"
       },
       "step2": {
-        "label": "Add items",
-        "description": "using the + buttons in each panel"
+        "label": "Aggiungi elementi",
+        "description": "usando i pulsanti + in ogni pannello"
       },
       "step3": {
-        "label": "Watch metrics",
-        "description": "update in real-time (token count, focus score)"
+        "label": "Osserva le metriche",
+        "description": "aggiornarsi in tempo reale (conteggio tokens, punteggio focus)"
       },
       "step4": {
-        "label": "Apply tactics",
-        "description": "when performance degrades"
+        "label": "Applica tattiche",
+        "description": "quando le prestazioni degradano"
       },
       "step5": {
-        "label": "Complete steps",
-        "description": "by clicking \"Complete & Next\""
+        "label": "Completa i passi",
+        "description": "cliccando \"Completa e Successivo\""
       },
       "step6": {
-        "label": "Learn from warnings",
-        "description": "that appear as context grows"
+        "label": "Impara dagli avvisi",
+        "description": "che appaiono mentre il context cresce"
       }
     },
     "keyConcepts": {
-      "title": "Key Concepts",
+      "title": "Concetti Chiave",
       "tokens": {
         "title": "Tokens",
-        "description": "Units of text that consume AI \"working memory\". More tokens = more processing load."
+        "description": "Unità di testo che consumano \"memoria di lavoro\" dell'AI. Più tokens = più carico di elaborazione."
       },
       "focusScore": {
-        "title": "Focus Score",
-        "description": "Measure of how well the AI can focus. Drops when context is too large or cluttered."
+        "title": "Punteggio Focus",
+        "description": "Misura di quanto bene l'AI può concentrarsi. Diminuisce quando il context è troppo grande o disordinato."
       },
       "relevanceRatio": {
-        "title": "Relevance Ratio",
-        "description": "Percentage of relevant content in context. Higher is better!"
+        "title": "Rapporto Rilevanza",
+        "description": "Percentuale di contenuto rilevante nel context. Più alto è meglio!"
       },
       "degradationThreshold": {
-        "title": "Degradation Threshold",
-        "description": "Context quality starts dropping after 32k tokens. Critical warning at 180k+."
+        "title": "Soglia di Degrado",
+        "description": "La qualità del context inizia a diminuire dopo 32k tokens. Avviso critico a 180k+."
       }
     },
     "keyboardShortcuts": {
-      "title": "Keyboard Shortcuts",
-      "showHelp": "Show help",
-      "closeModal": "Close modal"
+      "title": "Scorciatoie da Tastiera",
+      "showHelp": "Mostra aiuto",
+      "closeModal": "Chiudi modale"
     },
     "proTips": {
-      "title": "Pro Tips",
-      "tip1": "Start small - add a few items and watch what happens",
-      "tip2": "Pay attention to warnings - they teach important concepts",
-      "tip3": "Experiment with tactics - see the before/after impact",
-      "tip4": "Don't rush - take time to understand each step",
-      "tip5": "It's a sandbox - you can't break anything!"
+      "title": "Suggerimenti Pro",
+      "tip1": "Inizia in piccolo - aggiungi pochi elementi e osserva cosa succede",
+      "tip2": "Fai attenzione agli avvisi - insegnano concetti importanti",
+      "tip3": "Sperimenta con le tattiche - vedi l'impatto prima/dopo",
+      "tip4": "Non avere fretta - prenditi tempo per capire ogni passo",
+      "tip5": "È un sandbox - non puoi rompere nulla!"
     },
-    "closeButton": "Got it! Let's continue"
+    "closeButton": "Capito! Continuiamo"
   }
 }

@@ -119,6 +119,52 @@
         "toolOverload": "Having too many tools causes analysis paralysis - the AI becomes confused about which tools to use, leading to slower, scattered responses.",
         "poisoning": "The poisoned document in your context caused the AI to generate incorrect information. This demonstrates how corrupted data propagates through reasoning."
       }
+    },
+    "errorChain": {
+      "title": "Error Propagation Chain",
+      "cleanTitle": "Clean Reasoning Chain ✓",
+      "description": "Watch how a single poisoned document corrupts every subsequent response. Each query builds on previous incorrect information, creating a cascading failure.",
+      "cleanDescription": "With correct documents, each response builds on accurate information. No error propagation occurs!",
+      "buttons": {
+        "play": "Play",
+        "playing": "Playing...",
+        "replay": "Replay",
+        "showAll": "Show All",
+        "reset": "Reset"
+      },
+      "labels": {
+        "correct": "Correct",
+        "poisoned": "Poisoned",
+        "query": "Query",
+        "response": "Response",
+        "document": "document"
+      },
+      "summary": {
+        "title": "Propagation Summary",
+        "cleanTitle": "Clean Chain Summary",
+        "totalNodes": "Total Nodes:",
+        "poisonedNodes": "Poisoned Nodes:",
+        "corruptionRate": "Corruption Rate:",
+        "accuracyRate": "Accuracy Rate:",
+        "lesson": "Key Lesson:",
+        "cleanLesson": "With clean context, reasoning chains remain accurate throughout. Each query builds on correct information. Compare this to the poisoned version (use \"Back\" to add a poisoned document)!",
+        "poisonedLesson": "Once context is poisoned, every subsequent reasoning step inherits the error. The only solution is to reset context and start fresh with correct information."
+      },
+      "contextLabel": {
+        "clean": "Clean Context:",
+        "poisoned": "Poisoned Context:"
+      }
+    },
+    "currentContextItems": "Current Context Items",
+    "warnings": {
+      "poisonedContent": "POISONED CONTENT detected in {count} item(s). All subsequent reasoning may be corrupted.",
+      "critical": "CRITICAL: Context size exceeds 180k tokens. Expect severe degradation.",
+      "warning": "WARNING: Context approaching 150k tokens. Performance may degrade.",
+      "degradation": "Context size above 75k tokens. Consider summarization or pruning.",
+      "tooManyTools": "Too many tools loaded ({count}). Optimal range is {min}-{max}. Analysis paralysis risk!",
+      "lowRelevance": "Over 50% of context is irrelevant. Consider removing unnecessary items.",
+      "mediumRelevance": "Relevance ratio below 70%. Context contains distracting information.",
+      "manyDocuments": "Many documents loaded. Risk of conflicting information increasing."
     }
   },
   "homepage": {

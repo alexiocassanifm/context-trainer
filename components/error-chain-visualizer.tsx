@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { AlertTriangle, FileText, MessageSquare, CheckCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,6 +16,7 @@ interface ErrorChainVisualizerProps {
 }
 
 export function ErrorChainVisualizer({ config, contextItems, animated = true }: ErrorChainVisualizerProps) {
+  const t = useTranslations('simulator.errorChain');
   const [visibleNodes, setVisibleNodes] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -141,7 +143,7 @@ export function ErrorChainVisualizer({ config, contextItems, animated = true }: 
       <Card className="bg-slate-700 border-slate-600 mt-4">
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-white text-lg">Clean Reasoning Chain ✓</CardTitle>
+            <CardTitle className="text-white text-lg">{t('cleanTitle')}</CardTitle>
             <div className="flex gap-2">
               {animated && (
                 <>
@@ -151,7 +153,7 @@ export function ErrorChainVisualizer({ config, contextItems, animated = true }: 
                     className="bg-green-600 hover:bg-green-700"
                     disabled={isPlaying && visibleNodes < cleanNodes.length}
                   >
-                    {isPlaying ? 'Playing...' : visibleNodes >= cleanNodes.length ? 'Replay' : 'Play'}
+                    {isPlaying ? t('buttons.playing') : visibleNodes >= cleanNodes.length ? t('buttons.replay') : t('buttons.play')}
                   </Button>
                   <Button
                     onClick={showAllNodes}
@@ -159,7 +161,7 @@ export function ErrorChainVisualizer({ config, contextItems, animated = true }: 
                     variant="outline"
                     disabled={visibleNodes >= cleanNodes.length}
                   >
-                    Show All
+                    {t('buttons.showAll')}
                   </Button>
                   <Button
                     onClick={handleReset}
@@ -167,7 +169,7 @@ export function ErrorChainVisualizer({ config, contextItems, animated = true }: 
                     variant="outline"
                     disabled={visibleNodes === 0}
                   >
-                    Reset
+                    {t('buttons.reset')}
                   </Button>
                 </>
               )}
@@ -180,7 +182,7 @@ export function ErrorChainVisualizer({ config, contextItems, animated = true }: 
             <div className="flex items-start gap-2">
               <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
               <p className="text-green-200 text-sm">
-                <strong>Clean Context:</strong> With correct documents, each response builds on accurate information. No error propagation occurs!
+                <strong>{t('contextLabel.clean')}</strong> {t('cleanDescription')}
               </p>
             </div>
           </div>
@@ -214,7 +216,7 @@ export function ErrorChainVisualizer({ config, contextItems, animated = true }: 
                           {node.type === 'response' && (
                             <Badge variant="outline" className="text-xs border-green-400 text-green-400">
                               <CheckCircle className="w-3 h-3 mr-1" />
-                              Correct
+                              {t('labels.correct')}
                             </Badge>
                           )}
                         </div>
@@ -249,23 +251,23 @@ export function ErrorChainVisualizer({ config, contextItems, animated = true }: 
               animate={{ opacity: 1, y: 0 }}
               className="bg-green-900/20 border border-green-700 rounded-lg p-4"
             >
-              <h4 className="text-green-300 font-semibold mb-2">Clean Chain Summary</h4>
+              <h4 className="text-green-300 font-semibold mb-2">{t('summary.cleanTitle')}</h4>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-slate-400">Total Nodes:</span>
+                  <span className="text-slate-400">{t('summary.totalNodes')}</span>
                   <span className="text-white ml-2 font-mono">{cleanNodes.length}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400">Poisoned Nodes:</span>
+                  <span className="text-slate-400">{t('summary.poisonedNodes')}</span>
                   <span className="text-green-400 ml-2 font-mono">0</span>
                 </div>
                 <div className="col-span-2">
-                  <span className="text-slate-400">Accuracy Rate:</span>
+                  <span className="text-slate-400">{t('summary.accuracyRate')}</span>
                   <span className="text-green-400 ml-2 font-mono">100%</span>
                 </div>
               </div>
               <p className="text-green-200 text-xs mt-3">
-                <strong>✓ Key Lesson:</strong> With clean context, reasoning chains remain accurate throughout. Each query builds on correct information. Compare this to the poisoned version (use "Back" to add a poisoned document)!
+                <strong>✓ {t('summary.lesson')}</strong> {t('summary.cleanLesson')}
               </p>
             </motion.div>
           )}
@@ -278,7 +280,7 @@ export function ErrorChainVisualizer({ config, contextItems, animated = true }: 
     <Card className="bg-slate-700 border-slate-600 mt-4">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-white text-lg">Error Propagation Chain</CardTitle>
+          <CardTitle className="text-white text-lg">{t('title')}</CardTitle>
           <div className="flex gap-2">
             {animated && (
               <>
@@ -288,7 +290,7 @@ export function ErrorChainVisualizer({ config, contextItems, animated = true }: 
                   className="bg-blue-600 hover:bg-blue-700"
                   disabled={isPlaying && visibleNodes < config.nodes.length}
                 >
-                  {isPlaying ? 'Playing...' : visibleNodes >= config.nodes.length ? 'Replay' : 'Play'}
+                  {isPlaying ? t('buttons.playing') : visibleNodes >= config.nodes.length ? t('buttons.replay') : t('buttons.play')}
                 </Button>
                 <Button
                   onClick={showAllNodes}
@@ -296,7 +298,7 @@ export function ErrorChainVisualizer({ config, contextItems, animated = true }: 
                   variant="outline"
                   disabled={visibleNodes >= config.nodes.length}
                 >
-                  Show All
+                  {t('buttons.showAll')}
                 </Button>
                 <Button
                   onClick={handleReset}
@@ -304,7 +306,7 @@ export function ErrorChainVisualizer({ config, contextItems, animated = true }: 
                   variant="outline"
                   disabled={visibleNodes === 0}
                 >
-                  Reset
+                  {t('buttons.reset')}
                 </Button>
               </>
             )}
@@ -315,7 +317,7 @@ export function ErrorChainVisualizer({ config, contextItems, animated = true }: 
         {/* Educational Context */}
         <div className="bg-slate-800 p-3 rounded-lg border border-slate-600">
           <p className="text-slate-300 text-sm">
-            Watch how a single poisoned document corrupts every subsequent response. Each query builds on previous incorrect information, creating a cascading failure.
+            {t('description')}
           </p>
         </div>
 
@@ -353,7 +355,7 @@ export function ErrorChainVisualizer({ config, contextItems, animated = true }: 
                         {node.isPoisoned && (
                           <Badge variant="destructive" className="text-xs">
                             <AlertTriangle className="w-3 h-3 mr-1" />
-                            Poisoned
+                            {t('labels.poisoned')}
                           </Badge>
                         )}
                       </div>
@@ -388,27 +390,27 @@ export function ErrorChainVisualizer({ config, contextItems, animated = true }: 
             animate={{ opacity: 1, y: 0 }}
             className="bg-red-900/20 border border-red-700 rounded-lg p-4"
           >
-            <h4 className="text-red-300 font-semibold mb-2">Propagation Summary</h4>
+            <h4 className="text-red-300 font-semibold mb-2">{t('summary.title')}</h4>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-slate-400">Total Nodes:</span>
+                <span className="text-slate-400">{t('summary.totalNodes')}</span>
                 <span className="text-white ml-2 font-mono">{config.nodes.length}</span>
               </div>
               <div>
-                <span className="text-slate-400">Poisoned Nodes:</span>
+                <span className="text-slate-400">{t('summary.poisonedNodes')}</span>
                 <span className="text-red-400 ml-2 font-mono">
                   {config.nodes.filter((n) => n.isPoisoned).length}
                 </span>
               </div>
               <div className="col-span-2">
-                <span className="text-slate-400">Corruption Rate:</span>
+                <span className="text-slate-400">{t('summary.corruptionRate')}</span>
                 <span className="text-red-400 ml-2 font-mono">
                   {Math.round((config.nodes.filter((n) => n.isPoisoned).length / config.nodes.length) * 100)}%
                 </span>
               </div>
             </div>
             <p className="text-red-200 text-xs mt-3">
-              <strong>⚠️ Key Lesson:</strong> Once context is poisoned, every subsequent reasoning step inherits the error. The only solution is to reset context and start fresh with correct information.
+              <strong>⚠️ {t('summary.lesson')}</strong> {t('summary.poisonedLesson')}
             </p>
           </motion.div>
         )}

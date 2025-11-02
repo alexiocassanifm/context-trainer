@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
 import {
   Lightbulb,
@@ -17,13 +17,21 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { TRAINING_SCENARIOS } from '@/lib/scenario-data';
+import { getLocalizedScenarioDataSync } from '@/lib/localized-data';
 import { useSimulatorStore } from '@/store/simulator-store';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 export default function HomePage() {
   const t = useTranslations('homepage');
+  const locale = useLocale();
   const router = useRouter();
   const loadScenario = useSimulatorStore((state) => state.loadScenario);
+
+  // Carica scenari localizzati
+  const TRAINING_SCENARIOS = useMemo(
+    () => getLocalizedScenarioDataSync(locale).TRAINING_SCENARIOS,
+    [locale]
+  );
 
   const handleStartScenario = (scenarioId: string) => {
     const scenario = TRAINING_SCENARIOS.find((s) => s.id === scenarioId);
@@ -66,6 +74,11 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
       <div className="container mx-auto px-4 py-8">
+        {/* Language Switcher */}
+        <div className="flex justify-end mb-4">
+          <LanguageSwitcher />
+        </div>
+
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
