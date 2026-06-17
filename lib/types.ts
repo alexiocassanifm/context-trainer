@@ -163,7 +163,7 @@ export const TOKEN_LIMITS: TokenThreshold = {
 
 export const OPTIMAL_TOOL_RANGE: [number, number] = [5, 30];
 
-export const CONTEXT_DEGRADATION_THRESHOLD = 32000;
+export const CONTEXT_DEGRADATION_THRESHOLD = 75000;
 
 // Color mappings for context types
 export const CONTEXT_TYPE_COLORS: Record<ContextItemType, string> = {

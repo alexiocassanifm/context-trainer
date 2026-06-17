@@ -1,17 +1,25 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Brain } from 'lucide-react';
 import { useSimulatorStore } from '@/store/simulator-store';
 import { AGENT_SPECIALTIES, getSpecialtyById } from '@/lib/action-library';
-import { TOOL_LIBRARY } from '@/lib/tool-library';
+import { getLocalizedToolLibrarySync } from '@/lib/localized-data';
 import { formatNumber } from '@/lib/utils';
 import { AgentCard } from './AgentCard';
+import { useLocale } from 'next-intl';
 
 export function AgentConfigPanel() {
+  const locale = useLocale();
+
+  // Carica tools localizzati
+  const TOOL_LIBRARY = useMemo(
+    () => getLocalizedToolLibrarySync(locale),
+    [locale]
+  );
   const { multiAgents, createMultiAgent, deleteMultiAgent, executeMultiAgents, currentExecution } =
     useSimulatorStore();
 

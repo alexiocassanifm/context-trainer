@@ -10,13 +10,17 @@ export const metadata: Metadata = {
     'Interactive training simulator for teaching AI context management concepts to non-technical professionals.',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
+  params
 }: {
   children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
+
   return (
-    <html lang="en" className="dark">
+    <html lang={locale} className="dark">
       <body className={inter.className}>{children}</body>
     </html>
   );

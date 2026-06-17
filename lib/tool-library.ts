@@ -2,69 +2,51 @@ import { Tool } from './types';
 import { createTool } from './simulator-engine';
 
 export const TOOL_LIBRARY: Tool[] = [
-  // Search tools
+  // Search tools (3)
   createTool('web_search', 'Search the internet for current information', 'search'),
   createTool('document_search', 'Search within loaded documents', 'search'),
   createTool('code_search', 'Search through code repositories', 'search'),
-  createTool('semantic_search', 'Find semantically similar content', 'search'),
 
-  // File operations
+  // File operations (5)
   createTool('file_read', 'Read contents of a file', 'file'),
   createTool('file_write', 'Write or update a file', 'file'),
   createTool('file_list', 'List files in a directory', 'file'),
   createTool('file_delete', 'Delete a file or directory', 'file'),
-  createTool('file_move', 'Move or rename files', 'file'),
-  createTool('file_copy', 'Copy files or directories', 'file'),
+  createTool('pdf_extract', 'Extract text from PDF documents', 'file'),
 
-  // Database operations
+  // Database operations (4)
   createTool('db_query', 'Execute SQL queries on database', 'database'),
   createTool('db_insert', 'Insert records into database', 'database'),
   createTool('db_update', 'Update database records', 'database'),
-  createTool('db_delete', 'Delete records from database', 'database'),
   createTool('db_schema', 'Retrieve database schema information', 'database'),
 
-  // API operations
+  // API operations (4)
   createTool('api_get', 'Make GET requests to APIs', 'api'),
   createTool('api_post', 'Make POST requests to APIs', 'api'),
   createTool('api_put', 'Make PUT requests to APIs', 'api'),
-  createTool('api_delete', 'Make DELETE requests to APIs', 'api'),
   createTool('api_auth', 'Authenticate with external services', 'api'),
 
-  // Utility tools
+  // Utility tools (6)
   createTool('calculate', 'Perform mathematical calculations', 'utility'),
   createTool('format_text', 'Format and structure text content', 'utility'),
   createTool('validate_data', 'Validate data against schemas', 'utility'),
   createTool('parse_json', 'Parse and manipulate JSON data', 'utility'),
-  createTool('parse_xml', 'Parse and manipulate XML data', 'utility'),
-  createTool('encode_decode', 'Encode or decode various formats', 'utility'),
-  createTool('generate_uuid', 'Generate unique identifiers', 'utility'),
-  createTool('hash_data', 'Create cryptographic hashes', 'utility'),
-  createTool('compress_data', 'Compress or decompress data', 'utility'),
   createTool('send_email', 'Send email notifications', 'utility'),
+  createTool('hash_data', 'Create cryptographic hashes', 'utility'),
 
-  // Analysis tools
+  // Analysis tools (6)
   createTool('analyze_sentiment', 'Analyze sentiment in text', 'analysis'),
-  createTool('extract_entities', 'Extract named entities from text', 'analysis'),
   createTool('summarize_text', 'Create summaries of documents', 'analysis'),
   createTool('classify_content', 'Classify content into categories', 'analysis'),
-  createTool('detect_language', 'Detect language of text', 'analysis'),
   createTool('analyze_code', 'Analyze code quality and patterns', 'analysis'),
   createTool('generate_report', 'Generate analytical reports', 'analysis'),
   createTool('visualize_data', 'Create data visualizations', 'analysis'),
-  createTool('compare_versions', 'Compare different versions of content', 'analysis'),
-  createTool('detect_duplicates', 'Find duplicate content', 'analysis'),
 
-  // Additional specialized tools
-  createTool('image_process', 'Process and analyze images', 'utility'),
-  createTool('pdf_extract', 'Extract text from PDF documents', 'file'),
+  // Additional utility tools
   createTool('csv_parse', 'Parse and manipulate CSV files', 'file'),
-  createTool('markdown_render', 'Render markdown to HTML', 'utility'),
-  createTool('template_render', 'Render templates with data', 'utility'),
-  createTool('webhook_trigger', 'Trigger webhook notifications', 'api'),
-  createTool('schedule_task', 'Schedule delayed tasks', 'utility'),
-  createTool('cache_data', 'Cache data for quick access', 'utility'),
-  createTool('log_event', 'Log events to monitoring system', 'utility'),
-  createTool('metrics_track', 'Track performance metrics', 'analysis'),
+  createTool('image_process', 'Process and analyze images', 'utility'),
+  createTool('compress_data', 'Compress or decompress data', 'utility'),
+  createTool('parse_xml', 'Parse and manipulate XML data', 'utility'),
 ];
 
 export function getToolsByCategory(category: Tool['category']): Tool[] {

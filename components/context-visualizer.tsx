@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle, CheckCircle, XCircle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useSimulatorStore } from '@/store/simulator-store';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +17,8 @@ import { formatNumber, calculatePercentage } from '@/lib/utils';
 import { getTokenDistribution } from '@/lib/context-calculator';
 
 export function ContextVisualizer() {
+  const t = useTranslations('simulator.metrics');
+  const tStatus = useTranslations('common.status');
   const { contextItems, totalTokens, metrics } = useSimulatorStore();
 
   const tokenPercentage = calculatePercentage(totalTokens, TOKEN_LIMITS.max);
@@ -37,17 +40,17 @@ export function ContextVisualizer() {
   };
 
   const getStatusText = () => {
-    if (totalTokens >= TOKEN_LIMITS.critical) return 'CRITICAL';
-    if (totalTokens >= TOKEN_LIMITS.warning) return 'WARNING';
-    if (totalTokens >= 100000) return 'CAUTION';
-    return 'OPTIMAL';
+    if (totalTokens >= TOKEN_LIMITS.critical) return tStatus('critical');
+    if (totalTokens >= TOKEN_LIMITS.warning) return tStatus('warning');
+    if (totalTokens >= 100000) return tStatus('caution');
+    return tStatus('optimal');
   };
 
   return (
     <Card className="w-full">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-lg">Context Status</CardTitle>
+          <CardTitle className="text-lg">{t('contextStatus')}</CardTitle>
           <div className="flex items-center gap-2">
             {getStatusIcon()}
             <span className="font-semibold text-sm">{getStatusText()}</span>
@@ -58,7 +61,7 @@ export function ContextVisualizer() {
         {/* Token Counter */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Total Tokens</span>
+            <span className="text-sm font-medium">{t('totalTokens')}</span>
             <span className="text-2xl font-bold">
               {formatNumber(totalTokens)}
               <span className="text-sm text-muted-foreground ml-2">
@@ -77,7 +80,7 @@ export function ContextVisualizer() {
 
         {/* Segmented Bar Chart */}
         <div className="space-y-2">
-          <span className="text-sm font-medium">Context Breakdown</span>
+          <span className="text-sm font-medium">{t('contextBreakdown')}</span>
           <div className="w-full h-8 flex rounded-lg overflow-hidden">
             {Object.entries(distribution).map(([type, tokens]) => {
               if (tokens === 0) return null;
@@ -123,7 +126,7 @@ export function ContextVisualizer() {
         {/* Skills Detail (if any skills present) */}
         {contextItems.some(item => item.type === 'skill') && (
           <div className="border-t pt-4 space-y-2">
-            <span className="text-sm font-medium">Skills Loaded</span>
+            <span className="text-sm font-medium">{t('skillsLoaded')}</span>
             <div className="space-y-2">
               {contextItems
                 .filter(item => item.type === 'skill' && item.skill)
@@ -131,9 +134,9 @@ export function ContextVisualizer() {
                   <div key={item.id} className="flex items-center justify-between text-xs bg-cyan-500/10 p-2 rounded border border-cyan-500/30">
                     <span className="font-medium text-cyan-300">{item.name}</span>
                     <Badge className="bg-cyan-500/20 text-cyan-300 border-cyan-500 text-xs">
-                      {item.skill?.tier === 1 && 'Tier 1: Metadata'}
-                      {item.skill?.tier === 2 && 'Tier 2: Instructions'}
-                      {item.skill?.tier === 3 && 'Tier 3: Resources Accessed'}
+                      {item.skill?.tier === 1 && t('tier1Metadata')}
+                      {item.skill?.tier === 2 && t('tier2Instructions')}
+                      {item.skill?.tier === 3 && t('tier3Resources')}
                     </Badge>
                   </div>
                 ))}
@@ -145,14 +148,14 @@ export function ContextVisualizer() {
         <div className="border-t pt-4 space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <span className="text-xs text-muted-foreground">Focus Score</span>
+              <span className="text-xs text-muted-foreground">{t('focusScore')}</span>
               <div className="flex items-center gap-2 mt-1">
                 <Progress value={metrics.focusScore} className="h-2 flex-1" />
                 <span className="text-sm font-semibold">{metrics.focusScore}</span>
               </div>
             </div>
             <div>
-              <span className="text-xs text-muted-foreground">Relevance Ratio</span>
+              <span className="text-xs text-muted-foreground">{t('relevanceRatio')}</span>
               <div className="flex items-center gap-2 mt-1">
                 <Progress value={metrics.relevanceRatio} className="h-2 flex-1" />
                 <span className="text-sm font-semibold">{metrics.relevanceRatio}%</span>
@@ -161,11 +164,11 @@ export function ContextVisualizer() {
           </div>
 
           <div>
-            <span className="text-xs text-muted-foreground">Tool Count</span>
+            <span className="text-xs text-muted-foreground">{t('toolCount')}</span>
             <div className="mt-1 text-sm font-semibold">
               {metrics.toolCount}
               <span className="text-xs text-muted-foreground ml-2">
-                (optimal: {metrics.optimalToolRange[0]}-{metrics.optimalToolRange[1]})
+                ({t('optimalRange', { min: metrics.optimalToolRange[0], max: metrics.optimalToolRange[1] })})
               </span>
             </div>
           </div>
@@ -176,7 +179,7 @@ export function ContextVisualizer() {
           <div className="border-t pt-4 space-y-2">
             <span className="text-sm font-medium flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-500" />
-              Active Warnings
+              {t('activeWarnings')}
             </span>
             <div className="space-y-1">
               {metrics.warnings.map((warning, index) => (

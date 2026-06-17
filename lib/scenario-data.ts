@@ -50,6 +50,38 @@ export const DOCUMENT_TEMPLATES: DocumentTemplate[] = [
     relevant: true,
   },
   {
+    id: 'large-legal',
+    name: 'Legal Documentation',
+    size: 'large',
+    tokens: 55000,
+    description: 'Complete legal contracts and compliance documents',
+    relevant: true,
+  },
+  {
+    id: 'large-whitepaper',
+    name: 'Research Whitepaper',
+    size: 'large',
+    tokens: 48000,
+    description: 'In-depth technical research paper',
+    relevant: true,
+  },
+  {
+    id: 'large-handbook',
+    name: 'Employee Handbook',
+    size: 'large',
+    tokens: 42000,
+    description: 'Complete employee policies and procedures',
+    relevant: true,
+  },
+  {
+    id: 'medium-slides',
+    name: 'Presentation Slides',
+    size: 'medium',
+    tokens: 8000,
+    description: 'Quarterly business review presentation',
+    relevant: true,
+  },
+  {
     id: 'irrelevant-cookbook',
     name: 'Cookbook Recipes',
     size: 'medium',
@@ -185,6 +217,18 @@ export const TRAINING_SCENARIOS: Scenario[] = [
       'Recognize context degradation symptoms',
       'Learn when to apply pruning strategies',
     ],
+    availableDocumentIds: [
+      'small-meeting',
+      'small-email',
+      'medium-spec',
+      'medium-research',
+      'medium-slides',
+      'large-annual',
+      'large-manual',
+      'large-legal',
+      'large-whitepaper',
+      'large-handbook',
+    ],
     failureMode: 'distraction',
     steps: [
       {
@@ -197,9 +241,9 @@ export const TRAINING_SCENARIOS: Scenario[] = [
       {
         id: 'step-2',
         title: 'Add Essential Documents',
-        description: 'Add 3 relevant small documents',
+        description: 'Add 2-3 relevant documents',
         instruction:
-          'Add "Meeting Notes", "Email Thread", and one more small document. Total: ~4,500 tokens.',
+          'Add "Meeting Notes" and "Email Thread" (and optionally one more document). Total: > 2,500 tokens.',
         completed: false,
       },
       {
@@ -207,7 +251,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Add Tools',
         description: 'Load 10 relevant tools',
         instruction:
-          'Select 10 tools from the library. Notice each adds 100-500 tokens. Total: ~8,000 tokens.',
+          'Select 10 tools from the library. Each adds 100-500 tokens. Watch the total token count increase in the left panel.',
         completed: false,
       },
       {
@@ -215,7 +259,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Performance Check',
         description: 'Check the performance metrics',
         instruction:
-          'Notice the focus score is still high (85-95). Quality estimate is "Excellent".',
+          'Notice the focus score is still excellent (95-100). Quality estimate is "Excellent" and context is still very manageable.',
         completed: false,
       },
       {
@@ -223,15 +267,15 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Add Medium Documents',
         description: 'Add 2 medium-sized documents',
         instruction:
-          'Add "Product Specification" and "Market Research". Total: ~30,000 tokens.',
+          'Add "Product Specification" and "Market Research". Watch the token counter jump significantly in the left panel.',
         completed: false,
       },
       {
         id: 'step-6',
-        title: 'Cross 32k Threshold',
-        description: 'Notice the first warning',
+        title: 'Still in Good Shape',
+        description: 'Check metrics after adding medium documents',
         instruction:
-          'Warning appears: "Context size above 32k tokens." This is the degradation threshold.',
+          'You\'re now around 32K tokens but NO warning yet! The degradation threshold is 75K. Focus score should still be excellent (95-98).',
         completed: false,
       },
       {
@@ -239,7 +283,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Add More Tools',
         description: 'Load 20 more tools (30 total)',
         instruction:
-          'Add another 20 tools. Total: ~40,000 tokens. Focus score drops to 70-80.',
+          'Add another 20 tools. Check the left panel - Focus score should still be excellent (95-97) and you\'re now at the optimal tool limit of 30.',
         completed: false,
       },
       {
@@ -247,7 +291,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Add Large Documents',
         description: 'Add 2 large documents',
         instruction:
-          'Add "Annual Report" and "Technical Manual". Total: ~135,000 tokens.',
+          'Add "Annual Report" and "Technical Manual". Watch tokens jump to 100K+ range, crossing the 75K warning threshold! Focus score drops to low 80s.',
         completed: false,
       },
       {
@@ -255,7 +299,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Warning Zone',
         description: 'Entered critical zone',
         instruction:
-          'Warning: "Context approaching 150k tokens." Focus score drops to 40-50.',
+          'Warning: "Context approaching 150k tokens." Focus score drops to low 70s as penalties steepen beyond 75K.',
         completed: false,
       },
       {
@@ -263,15 +307,15 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Add More Content',
         description: 'Push past 180k tokens',
         instruction:
-          'Add 2-3 more large documents. CRITICAL warning appears. Focus score under 30.',
+          'Add 2-3 more large documents. CRITICAL warning appears. Focus score drops to upper 50s/low 60s.',
         completed: false,
       },
       {
         id: 'step-11',
         title: 'Solution Time',
-        description: 'Apply summarization',
+        description: 'Apply context compaction',
         instruction:
-          'Use the "Summarize History" tactic. Watch tokens drop by 80%. Performance improves immediately.',
+          'Use the "Context Compact" tactic button. Watch tokens drop by 70% as all documents get compressed (180K → ~54K). Focus score immediately jumps back to 85+!',
         completed: false,
       },
       {
@@ -279,7 +323,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Prune Tools',
         description: 'Remove unnecessary tools',
         instruction:
-          'Use tool pruning to keep only 10-15 relevant tools. Focus score returns to 75+.',
+          'Use tool pruning to keep only 10-15 relevant tools. This removes a few thousand tokens and you\'re back to optimal range. Focus score stays at 95+.',
         completed: false,
       },
     ],
@@ -297,6 +341,15 @@ export const TRAINING_SCENARIOS: Scenario[] = [
       'Recognize context poisoning symptoms',
       'Understand error propagation',
       'Learn when context reset is necessary',
+    ],
+    availableDocumentIds: [
+      'small-meeting',
+      'small-email',
+      'medium-spec',
+      'poisoned-roadmap',
+      'correct-roadmap',
+      'poisoned-financials',
+      'poisoned-competitor',
     ],
     failureMode: 'poisoning',
     steps: [
@@ -527,13 +580,51 @@ export const TRAINING_SCENARIOS: Scenario[] = [
       'Recognize tool selection confusion',
       'Practice strategic tool pruning',
     ],
+    availableDocumentIds: [
+      'medium-spec',
+      'medium-research',
+    ],
+    availableToolIds: [
+      'web_search',
+      'document_search',
+      'code_search',
+      'file_read',
+      'file_write',
+      'file_list',
+      'file_delete',
+      'pdf_extract',
+      'db_query',
+      'db_insert',
+      'db_update',
+      'db_schema',
+      'api_get',
+      'api_post',
+      'api_put',
+      'api_auth',
+      'calculate',
+      'format_text',
+      'validate_data',
+      'parse_json',
+      'send_email',
+      'hash_data',
+      'analyze_sentiment',
+      'summarize_text',
+      'classify_content',
+      'analyze_code',
+      'generate_report',
+      'visualize_data',
+      'csv_parse',
+      'image_process',
+      'compress_data',
+      'parse_xml',
+    ],
     failureMode: 'confusion',
     steps: [
       {
         id: 'step-1',
         title: 'Load All Tools',
         description: 'Start with maximum tools',
-        instruction: 'Load all 50 available tools. Each adds 100-500 tokens = ~15,000 tokens.',
+        instruction: 'Load all 32 available tools. Each adds 100-500 tokens. Watch the Tool Count reach 32 in the left panel.',
         completed: false,
       },
       {
@@ -541,7 +632,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Notice the Warning',
         description: 'System flags tool overload',
         instruction:
-          'Warning: "Too many tools loaded (50). Optimal range is 5-30." But even within the range, having unnecessary tools creates cognitive overhead.',
+          'Warning: "Too many tools loaded (32). Optimal range is 5-30." Having too many tools creates analysis paralysis.',
         completed: false,
       },
       {
@@ -549,11 +640,11 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Add Task Context',
         description: 'Add relevant documents',
         instruction:
-          'Add "Product Specification" and "Market Research" documents from the Documents panel. Check that the total token count reaches around 35,000-38,000 tokens.',
+          'Add "Product Specification" and "Market Research" documents from the Documents panel. The total token count should increase to 30K+ range.',
         completed: false,
         expectedMetrics: {
-          toolCount: { min: 48, max: 50 },
-          totalTokens: { min: 35000, max: 40000 },
+          toolCount: { min: 30, max: 32 },
+          totalTokens: { min: 28000, max: 40000 },
         },
       },
       {
@@ -561,30 +652,30 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Simulate Query',
         description: 'Ask to analyze data',
         instruction:
-          'Click "Run Query" below to ask about market position. Notice how having 50 tools causes confusion and slower, scattered responses.',
+          'Click "Run Query" below to ask about market position. Notice how having 32 tools causes confusion and slower, scattered responses.',
         completed: false,
         interactive: {
           type: 'query-simulation',
           config: {
             query: 'Analyze our market position.',
             expectedOutput: 'Based on market research data, our position shows strong growth in mid-market segment. Using web_search and document_search tools, I found key insights: 35% market share growth, positive customer sentiment (analyze_sentiment), and competitive advantages in B2B partnerships. Report generated with visualize_data.',
-            corruptedOutput: 'Let me analyze... I have 50 tools available. Should I use database_query? Or maybe file_manager? Wait, also sql_executor could work. Actually, web_search seems relevant. But I also see calendar_manager and email_sender... Let me check with calculate_metrics. Or should I use code_interpreter? This is taking longer than expected. Found some market data but also accidentally queried the contacts database and checked the weather API. Results are scattered. (⚠️ CONFUSED: Too many tool options causing analysis paralysis)',
+            corruptedOutput: 'Let me analyze... I have 32 tools available. Should I use db_query? Or maybe file_read? Wait, also code_search could work. Actually, web_search seems relevant. But I also see api_get, send_email, csv_parse, image_process... Let me check with calculate. Or should I use analyze_code? This is taking longer than expected. Found some market data but also accidentally queried the database and checked multiple APIs. Results are scattered. (⚠️ CONFUSED: Too many tool options causing analysis paralysis)',
             showComparison: true,
             failureMode: 'tool-overload',
-            toolThreshold: 20,
+            toolThreshold: 15,
           },
         },
       },
       {
         id: 'step-5',
-        title: 'Focus Score Drop',
-        description: 'Performance metrics suffer',
+        title: 'Focus Score Check',
+        description: 'Confusion vs Token Count',
         instruction:
-          'Check the Focus Score in the left panel. With 50 tools loaded, it should be critically low (0-10), showing "Critical - Context severely compromised." This demonstrates how tool overload destroys performance, even with relevant documents. The metrics checkpoint below will verify your progress.',
+          'Important lesson: Focus Score is still high (95-97)! It mainly measures token count, not confusion. But look at the query result above - the AI is CONFUSED with 32 tools causing analysis paralysis. This is the "Tool Overload Crisis" - not about tokens, but about decision paralysis!',
         completed: false,
         expectedMetrics: {
-          toolCount: { min: 48, max: 50 },
-          totalTokens: { min: 35000, max: 40000 },
+          toolCount: { min: 30, max: 32 },
+          totalTokens: { min: 28000, max: 40000 },
         },
       },
       {
@@ -592,27 +683,27 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Prune to Relevant Tools',
         description: 'Keep only tools needed for market analysis',
         instruction:
-          'For market analysis, you only need: web_search, document_search, analyze_sentiment, generate_report, visualize_data (~5 specific tools). Use the "Prune Tools" tactic button to keep only the first 15 tools. Tokens will drop to ~25,000.',
+          'For market analysis, you only need: web_search, document_search, analyze_sentiment, generate_report, visualize_data (~5 specific tools). Use the "Prune Tools" tactic button to keep only the first 10 tools. Watch tokens decrease significantly.',
         completed: false,
       },
       {
         id: 'step-7',
-        title: 'Performance Improvement',
-        description: 'Metrics improve immediately',
-        instruction: 'Check the Focus Score now - it should jump dramatically to 85+, showing "Excellent - Focused, relevant context." Notice how much better performance is with fewer tools!',
+        title: 'Clarity Restored',
+        description: 'Reduced decision space',
+        instruction: 'With only 10 tools, the AI has clarity! The Focus Score stays high (95-98) and token count decreases slightly. More importantly: the AI can now CHOOSE CONFIDENTLY from a focused toolset. Run another query to see clear, decisive responses!',
         completed: false,
         expectedMetrics: {
-          focusScore: { min: 85, max: 100 },
-          toolCount: { min: 10, max: 15 },
-          totalTokens: { min: 23000, max: 28000 },
+          focusScore: { min: 95, max: 100 },
+          toolCount: { min: 8, max: 10 },
+          totalTokens: { min: 22000, max: 28000 },
         },
       },
       {
         id: 'step-8',
-        title: 'Side-by-Side Comparison',
-        description: 'Compare both approaches',
+        title: 'Key Lesson Learned',
+        description: 'Focus Score ≠ Confusion',
         instruction:
-          'Reflect on the dramatic improvement:\n\n**Before (50 tools):** Focus Score was 0-10 (Critical)\n**After (15 tools):** Focus Score is now 85-100 (Excellent)\n\nThis 10x improvement demonstrates why selective tool loading is crucial for AI performance. More tools ≠ better results. Focused context = better reasoning.',
+          'Critical insight:\n\n**Focus Score** (token-based): Was 95-97 before, still 95-98 after\n**Response Quality** (decision-based): Was CONFUSED before, now CLEAR after\n\nTool overload causes ANALYSIS PARALYSIS, not just token problems. Selective tool loading = faster decisions + better reasoning. Quality over quantity!',
         completed: false,
       },
       {
@@ -889,6 +980,12 @@ export const TRAINING_SCENARIOS: Scenario[] = [
       'Learn compression through specialization (large input → small output)',
       'Grasp orchestrator efficiency (receives only condensed outputs)',
     ],
+    availableDocumentIds: [
+      'medium-spec',
+      'medium-research',
+      'large-annual',
+      'large-manual',
+    ],
     failureMode: 'confusion',
     steps: [
       {
@@ -896,7 +993,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Understand Tool Overhead',
         description: 'Learn that tools consume context',
         instruction:
-          'Go to the Tools tab. Notice: 50 tools available. Each tool = ~200 tokens. Loading all 50 = 10,000 tokens BEFORE doing any work!',
+          'Go to the Tools tab. Notice: 32 tools available. Each tool = 100-500 tokens. Loading all 32 would consume significant tokens BEFORE doing any work!',
         completed: false,
       },
       {
@@ -904,7 +1001,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Single Agent Problem',
         description: 'Visualize single-agent overload',
         instruction:
-          'A single general agent would need ALL 50 tools (10k tokens) + large context during execution → 180k+ peak context → Focus score drops to 22/100!',
+          'A single general agent would need ALL 32 tools + large context during execution → 180K+ peak context → Focus score drops below 35/100!',
         completed: false,
       },
       {
@@ -920,7 +1017,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Create Research Agent',
         description: 'First specialized agent',
         instruction:
-          'Create agent: Name = "Research Specialist", Specialty = Research, Select only 12-15 relevant tools. Notice initial context = ~3,500 tokens. TIP: You can create just ONE agent - a Master Orchestrator will automatically coordinate it!',
+          'Create agent: Name = "Research Specialist", Specialty = Research, Select only 8-10 relevant tools. Watch the agent\'s initial context in the card. TIP: You can create just ONE agent - a Master Orchestrator will automatically coordinate it!',
         completed: false,
       },
       {
@@ -928,7 +1025,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Create Data Agent (Optional)',
         description: 'Second specialized agent',
         instruction:
-          'Create agent: Name = "Data Analyst", Specialty = Data, Select 12-15 data/analysis tools. Initial context = ~3,800 tokens. (Optional: Creates a more comprehensive demo)',
+          'Create agent: Name = "Data Analyst", Specialty = Data, Select 8-10 data/analysis tools. Each agent stays lean with focused toolset. (Optional: Creates a more comprehensive demo)',
         completed: false,
       },
       {
@@ -936,7 +1033,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Create Security Agent (Optional)',
         description: 'Third specialized agent',
         instruction:
-          'Create agent: Name = "Security Auditor", Specialty = Security, Select 12-15 security tools. Initial context = ~3,600 tokens. (Optional)',
+          'Create agent: Name = "Security Auditor", Specialty = Security, Select 8-10 security tools. Notice how specialization keeps context small. (Optional)',
         completed: false,
       },
       {
@@ -968,7 +1065,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Orchestrator Efficiency',
         description: 'See how orchestrator stays lean',
         instruction:
-          'Scroll to Orchestrator section. It receives only 7.5k total tokens (3 agents × 2.5k each). Focus score: 95/100! It NEVER reads the original files.',
+          'Scroll to Orchestrator section. It receives only condensed outputs from specialist agents (small total tokens). Focus score: 95/100! It NEVER reads the original files.',
         completed: false,
       },
       {
@@ -976,7 +1073,7 @@ export const TRAINING_SCENARIOS: Scenario[] = [
         title: 'Compare Approaches',
         description: 'Single vs Multi-Agent',
         instruction:
-          'Review comparison card: Single agent (180k context, focus 22) vs Multi-agent (orchestrator 7.5k, focus 95). Token reduction: ~96%!',
+          'Review comparison card: Single agent (180K context, focus < 35) vs Multi-agent (orchestrator stays lean, focus 95+). Massive token reduction!',
         completed: false,
       },
       {
@@ -1003,13 +1100,60 @@ export const TRAINING_SCENARIOS: Scenario[] = [
       'Diagnose complex context issues',
       'Achieve optimal performance score',
     ],
+    availableDocumentIds: [
+      'small-meeting',
+      'small-email',
+      'medium-spec',
+      'medium-research',
+      'large-annual',
+      'large-manual',
+      'irrelevant-cookbook',
+      'irrelevant-novel',
+      'poisoned-roadmap',
+      'correct-roadmap',
+      'poisoned-financials',
+    ],
+    availableToolIds: [
+      'web_search',
+      'document_search',
+      'code_search',
+      'file_read',
+      'file_write',
+      'file_list',
+      'file_delete',
+      'pdf_extract',
+      'db_query',
+      'db_insert',
+      'db_update',
+      'db_schema',
+      'api_get',
+      'api_post',
+      'api_put',
+      'api_auth',
+      'calculate',
+      'format_text',
+      'validate_data',
+      'parse_json',
+      'send_email',
+      'hash_data',
+      'analyze_sentiment',
+      'summarize_text',
+      'classify_content',
+      'analyze_code',
+      'generate_report',
+      'visualize_data',
+      'csv_parse',
+      'image_process',
+      'compress_data',
+      'parse_xml',
+    ],
     steps: [
       {
         id: 'step-1',
         title: 'Broken System',
         description: 'Analyze the problem',
         instruction:
-          'Scenario: 190k tokens, 45 tools, poisoned doc present, 60% irrelevant content, quality: 15.',
+          'Scenario: 190k tokens, 32 tools, poisoned doc present, 60% irrelevant content, quality: 15.',
         completed: false,
       },
       {
